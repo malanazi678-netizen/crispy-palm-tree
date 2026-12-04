@@ -291,7 +291,7 @@ function inRange(date,r){
 
 /* ---------- views ---------- */
 let homeRange='month';
-const HOW=`<div class="card how"><h2 style="margin-top:0">كيف تحصل على فاتورتك</h2><ol><li><b>أرسل طلب الفاتورة</b><span>اكتب اسم عميلك والأصناف والمبالغ</span></li><li><b>فريق ميزان يصدرها</b><span>فاتورة ضريبية، ومعها سند قبض لكل فاتورة</span></li><li><b>تصلك جاهزة</b><span>على جوالك وبريدك الإلكتروني</span></li></ol><p class="fee">الرسوم <b>1.5%</b> من إجمالي الفاتورة فقط. بدون باقات ولا اشتراك. <a href="#fees">التفاصيل</a></p></div>`;
+const HOW=`<div class="card how"><h2 style="margin-top:0">كيف تحصل على فاتورتك</h2><ol><li><b>أرسل طلب الفاتورة</b><span>اكتب اسم عميلك والأصناف والمبالغ</span></li><li><b>فريق ميزان يصدرها</b><span>فاتورة ضريبية بدفع نقدي، ومعها سند قبض بالمبلغ</span></li><li><b>تصلك جاهزة</b><span>على جوالك وبريدك الإلكتروني</span></li></ol><p class="fee">الرسوم <b>1.5%</b> من إجمالي الفاتورة فقط. بدون باقات ولا اشتراك. <a href="#fees">التفاصيل</a></p></div>`;
 function vHome(){
   const S=D.invoices.filter(i=>i.type==='sale'&&inRange(i.date,homeRange)), P=D.invoices.filter(i=>i.type==='purchase'&&inRange(i.date,homeRange));
   const sum=a=>a.reduce((s,i)=>s+calc(i).total,0), un=D.invoices.filter(i=>i.type==='sale'&&!i.paid);
@@ -350,8 +350,8 @@ function formBody(f,sale,c,S,items,cs){
   <div class="f">
     <div><label for="ic">${sale?'العميل':'المورد'}</label><select id="ic">${sale&&S.cashCustomer?'<option value="">عميل نقدي</option>':'<option value="">اختر…</option>'}${cs.map(x=>`<option value="${esc(x.id)}"${x.id===f.contactId?' selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="hint"><a href="#contacts">إضافة ${sale?'عميل':'مورد'} جديد</a></div></div>
     <div><label for="idt">تاريخ الفاتورة</label><input type="date" id="idt" value="${f.date}"></div>
-    <div><label for="idu">تاريخ الاستحقاق</label><input type="date" id="idu" value="${f.due}"></div>
-    <div><label for="ip">طريقة الدفع</label><select id="ip">${S.pay.map(p=>`<option value="${p}"${p===f.pay?' selected':''}>${PAY[p]}</option>`).join('')}</select></div>
+    ${sale?`<input type="hidden" id="idu" value="${f.date}">`:`<div><label for="idu">تاريخ الاستحقاق</label><input type="date" id="idu" value="${f.due}"></div>`}
+    ${sale?`<div><label for="ipx">طريقة الدفع</label><input id="ipx" value="نقداً" readonly><input type="hidden" id="ip" value="cash"><div class="hint">الدفع نقدي، ومع الفاتورة سند قبض بالمبلغ</div></div>`:`<div><label for="ip">طريقة الدفع</label><select id="ip">${S.pay.map(p=>`<option value="${p}"${p===f.pay?' selected':''}>${PAY[p]}</option>`).join('')}</select></div>`}
   </div>
   <h2 style="margin-top:22px">البنود</h2>
   <datalist id="pl">${D.products.map(p=>`<option value="${esc(p.name)}">`).join('')}</datalist>
@@ -362,7 +362,7 @@ function formBody(f,sale,c,S,items,cs){
   <div class="f" style="margin-top:18px;align-items:start">
     <div><label for="inotes">ملاحظات تظهر في الفاتورة</label><textarea id="inotes" rows="3">${esc(f.notes)}</textarea>
     ${S.discMode==='total'?`<label for="idisc" style="margin-top:10px">خصم على الإجمالي (ر.س)</label><input type="number" min="0" step="any" id="idisc" value="${f.disc}">`:''}
-    <label class="chk"><input type="checkbox" id="ipaid"${f.paid?' checked':''}> تم الدفع</label></div>
+    ${sale?'<input type="checkbox" id="ipaid" checked hidden>':`<label class="chk"><input type="checkbox" id="ipaid"${f.paid?' checked':''}> تم الدفع</label>`}</div>
     <div class="tot" id="tot"></div>
   </div>
   <p class="err" id="ferr"></p>
@@ -379,13 +379,13 @@ function vInvoice(id){
   const title=sale?'طلب فاتورة ضريبية':'فاتورة مشتريات';
   const wa=waNum(ct.phone);
   return `<div class="row"><a class="btn sm" href="#${sale?'invoices':'purchases'}">→ القائمة</a><span class="sp"></span>
-  <button class="btn sm" data-act="paid" data-id="${i.id}">${i.paid?'إلغاء تسجيل الدفع':'تسجيل الدفع'}</button>
+  ${sale?'':`<button class="btn sm" data-act="paid" data-id="${i.id}">${i.paid?'إلغاء تسجيل الدفع':'تسجيل الدفع'}</button>`}
   ${sale?'':`<button class="btn sm" data-act="copy" data-id="${i.id}">نسخ نص الفاتورة</button>`}
   <button class="btn sm" data-act="tpl">${th?'عرض A4':'عرض حراري'}</button>
   <a class="btn sm" href="#edit-${i.id}">تعديل</a><button class="btn sm del" data-act="del" data-id="${i.id}">حذف</button></div>
   ${sale?'<div class="banner" style="margin-top:14px">هذا طلبك وليس الفاتورة الرسمية. يصدر فريق ميزان الفاتورة الضريبية ومعها سند قبض، وتصلك على جوالك وبريدك.</div>':''}
   <div class="sheet${th?' th':''}">
-    <div class="hd"><div><h3>${title}</h3><div class="mini">${sale?'فاتورة ضريبية + سند قبض':'Purchase Invoice'}</div><p style="margin:10px 0 0"><b class="n">${sale?'طلب ':''}${invNo(i)}</b><br><span class="mini">${sale?'تاريخ البيع':'تاريخ الإصدار'} <span class="n">${i.date}</span> · الاستحقاق <span class="n">${i.due}</span></span></p>
+    <div class="hd"><div><h3>${title}</h3><div class="mini">${sale?'فاتورة ضريبية + سند قبض':'Purchase Invoice'}</div><p style="margin:10px 0 0"><b class="n">${sale?'طلب ':''}${invNo(i)}</b><br><span class="mini">${sale?'تاريخ البيع':'تاريخ الإصدار'} <span class="n">${i.date}</span>${sale?'':` · الاستحقاق <span class="n">${i.due}</span>`}</span></p>
       <p style="margin:8px 0 0"><span class="stamp" style="color:${st==='p'?'#127a3e':st==='o'?'#b42318':'#9a6700'}">${stTxt[st]}</span></p></div>
 </div>
     <div class="f" style="gap:10px;margin-bottom:14px">
@@ -395,7 +395,7 @@ function vInvoice(id){
     <div class="scroll"><table><thead><tr><th>البند</th><th class="e">الكمية</th><th class="e">السعر</th>${i.items.some(x=>+x.disc)?'<th class="e">الخصم</th>':''}<th class="e">المجموع</th></tr></thead><tbody>
     ${i.items.map((it,k)=>`<tr><td>${esc(it.name)}</td><td class="e n">${esc(it.qty)}</td><td class="e">${M(it.price)}</td>${i.items.some(x=>+x.disc)?`<td class="e">${M(it.disc)}</td>`:''}<td class="e">${M(c.lines[k])}</td></tr>`).join('')}</tbody></table></div>
     <div class="tot" style="margin-top:12px">${totHtml(c,sale)}</div>
-    <p class="mini">طريقة الدفع: ${PAY[i.pay]||esc(i.pay)}${S.iban&&sale?` · الآيبان <span class="n">${esc(S.iban)}</span>`:''}</p>
+    <p class="mini">طريقة الدفع: ${sale?'نقداً، ومعها سند قبض':PAY[i.pay]||esc(i.pay)}${S.iban&&sale?` · الآيبان <span class="n">${esc(S.iban)}</span>`:''}</p>
     ${i.notes?`<p class="mini">ملاحظات: ${esc(i.notes)}</p>`:''}
   </div>
 `;
@@ -461,7 +461,7 @@ const IC={user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-
 function vSignup(){
   const inp=(k,l,o={})=>`<div${o.wide?' style="grid-column:1/-1"':''}><label for="r_${k}">${l}${o.req?' <span class="req" aria-hidden="true">*</span>':''}</label><input id="r_${k}" type="${o.t||'text'}"${o.req?' required':''}${o.ac?` autocomplete="${o.ac}"`:''}${o.im?` inputmode="${o.im}"`:''}${o.ph?` placeholder="${o.ph}"`:''}${o.dir?' dir="ltr"':''}>${o.h?`<div class="hint">${o.h}</div>`:''}</div>`;
   return `<div class="signup"><div><h1>تبي فواتير ضريبية؟ سجّل هنا</h1><p class="sub" style="margin:0">سجّل بيانات منشأتك مرة واحدة، وأرسل طلباتك، والباقي علينا.</p>
-  <ul><li>تطلب الفاتورة، وفريق ميزان يصدرها لك</li><li>كل فاتورة ضريبية معها سند قبض</li><li>الرسوم 1.5% من إجمالي الفاتورة فقط</li><li>بدون باقات ولا اشتراك ولا بطاقة ائتمان</li></ul></div>
+  <ul><li>تطلب الفاتورة، وفريق ميزان يصدرها لك</li><li>الدفع نقدي، وكل فاتورة معها سند قبض</li><li>الرسوم 1.5% من إجمالي الفاتورة فقط</li><li>بدون باقات ولا اشتراك ولا بطاقة ائتمان</li></ul></div>
   <form id="reg" class="card" novalidate><fieldset><legend>بياناتك</legend><div class="f">${inp('owner','الاسم الكامل',{req:1,ac:'name'})}${inp('phone','رقم الجوال',{req:1,t:'tel',ac:'tel',im:'numeric',ph:'05XXXXXXXX',dir:1})}${inp('email','البريد الإلكتروني',{req:1,t:'email',ac:'email',dir:1,wide:1})}</div></fieldset>
   <fieldset><legend>بيانات المنشأة</legend><div class="f">${inp('org','اسم المنشأة',{req:1,ac:'organization',wide:1})}${inp('vat','الرقم الضريبي',{im:'numeric',dir:1,h:'15 رقماً يبدأ وينتهي بـ 3. اتركه فارغاً إن لم تكن مسجلاً في الضريبة.'})}${inp('cr','السجل التجاري',{im:'numeric',dir:1,h:'10 أرقام، اختياري'})}${inp('city','المدينة',{req:1,ac:'address-level2'})}</div></fieldset>
   <label class="chk" style="margin:4px 0 14px"><input type="checkbox" id="r_terms"> <span>أوافق على <a href="#terms">الشروط والأحكام وسياسة الخصوصية</a></span></label>
@@ -553,7 +553,7 @@ function vTerms(){
   <div class="banner">نموذج مبدئي مكتوب لهذا النظام. راجعه مع مستشار قانوني قبل نشره لعملائك، وعدّل المدد والأسعار لتطابق سياستك.</div>
   <h2>1. التعريفات</h2><p><b>المزوّد</b>: ${o}، مالك منصة «ميزان». <b>العميل</b>: المنشأة المسجّلة في المنصة. <b>المستخدم</b>: كل شخص يضيفه العميل للدخول إلى حسابه. <b>الخدمة</b>: استقبال طلبات الفواتير من العميل، وإصدار فاتورة ضريبية ومعها سند قبض لكل طلب، والتقارير المرتبطة بها.</p>
   <h2>2. قبول الشروط</h2><p>بإنشاء الحساب أو استخدام الخدمة يقرّ العميل بقراءة هذه الشروط وقبولها. يخضع هذا الاتفاق لأنظمة المملكة العربية السعودية.</p>
-  <h2>3. الرسوم</h2><ul><li>لا توجد باقات ولا اشتراك ولا رسوم شهرية.</li><li>رسوم الخدمة 1.5% من إجمالي كل فاتورة ضريبية يصدرها المزوّد للعميل، شاملاً ضريبة القيمة المضافة، ويشمل ذلك سند القبض المرفق بها.</li><li>أي تغيير في نسبة الرسوم يُبلَّغ به العميل قبل 30 يوماً على الأقل، ولا يسري على الطلبات المرسلة قبله.</li></ul>
+  <h2>3. الرسوم</h2><ul><li>لا توجد باقات ولا اشتراك ولا رسوم شهرية.</li><li>الفواتير التي يصدرها المزوّد بطريقة دفع نقدية، ويرافق كل فاتورة سند قبض بمبلغها.</li><li>رسوم الخدمة 1.5% من إجمالي كل فاتورة ضريبية يصدرها المزوّد للعميل، شاملاً ضريبة القيمة المضافة، ويشمل ذلك سند القبض المرفق بها.</li><li>أي تغيير في نسبة الرسوم يُبلَّغ به العميل قبل 30 يوماً على الأقل، ولا يسري على الطلبات المرسلة قبله.</li></ul>
   <h2>4. إلغاء الطلب</h2><ul><li>للعميل إلغاء طلب الفاتورة أو تعديله قبل إصدارها دون رسوم.</li><li>بعد إصدار الفاتورة يُعالج أي تصحيح بإشعار دائن أو مدين وفق أنظمة هيئة الزكاة والضريبة والجمارك.</li></ul>  <h2>5. صحة البيانات</h2><p>يصدر المزوّد الفواتير بناءً على بيانات البيع الحقيقية التي يرسلها العميل، والعميل مسؤول عن صحتها. لا يصدر المزوّد فاتورة لعملية بيع لم تحدث.</p>
   <h2>6. ملكية البيانات وتصديرها</h2><p>جميع بيانات العميل من فواتير وعملاء ومنتجات ملك له وحده. يستخدمها المزوّد لتقديم الخدمة فقط، ولا يبيعها ولا يستخدمها في التسويق. يحق للعميل تصدير بياناته في أي وقت.</p>
   <h2>7. الخصوصية وحماية البيانات الشخصية</h2><ul><li>نجمع ما يلزم لتقديم الخدمة: اسم المستخدم وبريده وجواله، وبيانات المنشأة والفواتير، وسجلات تقنية مثل عنوان IP ونوع المتصفح لأغراض الأمان.</li><li>لا نجمع بيانات حيوية مثل بصمة الوجه.</li><li>نعالج البيانات الشخصية وفق نظام حماية البيانات الشخصية في المملكة، ولا نشاركها مع طرف ثالث إلا مزوّدي الخدمة اللازمين لتشغيل المنصة أو بطلب نظامي من جهة مختصة.</li><li>للمستخدم حق الاطلاع على بياناته وتصحيحها وطلب حذفها بما لا يتعارض مع مدد الحفظ النظامية للسجلات الضريبية.</li></ul>
@@ -627,7 +627,7 @@ document.addEventListener('change',e=>{
   if(t.id==='rp'){rp=t.value;route()}
   if(t.id==='idt'&&draft){draft.date=t.value;draft.due=addD(t.value,+D.settings.dueDays||0);$('#idu').value=draft.due}
 });
-function readDraft(){draft.contactId=$('#ic').value;draft.date=$('#idt').value;draft.due=$('#idu').value;draft.pay=$('#ip').value;draft.notes=$('#inotes').value;draft.paid=$('#ipaid').checked}
+function readDraft(){draft.contactId=$('#ic').value;draft.date=$('#idt').value;draft.due=draft.type==='sale'?draft.date:$('#idu').value;draft.pay=$('#ip').value;draft.notes=$('#inotes').value;draft.paid=$('#ipaid').checked}
 document.addEventListener('submit',e=>{
   e.preventDefault();const f=e.target;
   if(f.getAttribute("id")==='reg'){
