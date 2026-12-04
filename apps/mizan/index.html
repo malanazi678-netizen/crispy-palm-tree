@@ -135,24 +135,26 @@ body.reg #nav,body.reg .bnav,body.reg .org,body.reg footer{display:none}body.reg
 @media(max-width:820px){.signup{grid-template-columns:minmax(0,1fr)}}
 .signup h1{font-size:clamp(26px,5vw,36px);line-height:1.3;margin:0 0 10px}.signup ul{padding:0;margin:18px 0 0;list-style:none;display:grid;gap:10px}.signup li{display:flex;gap:10px;align-items:baseline}.signup li::before{content:"";flex:none;width:8px;height:8px;border-radius:2px;background:var(--yel);transform:translateY(-1px)}
 .signup form .btn.pri{width:100%;justify-content:center;font-weight:700;min-height:50px;font-size:16px}.req{color:var(--bad)}
+.how ol{list-style:none;padding:0;margin:0;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,13em),1fr));counter-reset:s}.how li{counter-increment:s;display:grid;gap:2px;padding-inline-start:44px;position:relative}.how li::before{content:counter(s);position:absolute;inset-inline-start:0;top:0;width:32px;height:32px;border-radius:9px;background:var(--yel);color:#101418;font-weight:800;display:grid;place-items:center}.how li span{color:var(--mut);font-size:14px}.how .fee{margin:16px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.how{margin-bottom:18px}.tot .fee{display:flex;justify-content:space-between;gap:10px;margin-top:8px;padding:8px 10px;border-radius:8px;background:light-dark(#fff6cc,#3a3210);font-size:14px}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
     <div class="logo"><i>م</i>ميزان <span style="font-weight:400;font-size:15px;color:#c7d0d9">للفوترة الإلكترونية</span></div>
-    <div class="org"><span id="orgName"></span><a class="pill" id="alSt" href="#alerts"></a><a class="pill" id="subSt" href="#subscription"></a><span class="pill" id="saveSt">جارٍ التحميل…</span></div>
+    <div class="org"><span id="orgName"></span><a class="pill" id="alSt" href="#alerts"></a><a class="pill" id="subSt" href="#fees"></a><span class="pill" id="saveSt">جارٍ التحميل…</span></div>
   </div>
   <nav id="nav">
-    <a href="#home">الرئيسية</a><a href="#invoices">فواتير المبيعات</a><a href="#purchases">فواتير المشتريات</a><a href="#contacts">العملاء والموردين</a><a href="#products">المنتجات</a><a href="#reports">التقارير</a><a href="#settings">الإعدادات</a>
+    <a href="#home">الرئيسية</a><a href="#invoices">الفواتير الضريبية</a><a href="#purchases">فواتير المشتريات</a><a href="#contacts">العملاء والموردين</a><a href="#products">المنتجات</a><a href="#reports">التقارير</a><a href="#settings">الإعدادات</a>
   </nav>
 </header>
 <main id="app"><p>جارٍ التحميل…</p></main>
-<footer><span>ميزان للفوترة الإلكترونية</span><a href="#terms">الشروط والأحكام وسياسة الخصوصية</a><a href="#subscription">الباقات والأسعار</a></footer>
+<footer><span>ميزان للفوترة الإلكترونية</span><a href="#terms">الشروط والأحكام وسياسة الخصوصية</a><a href="#fees">الرسوم</a></footer>
 <nav class="bnav" id="bnav" aria-label="التنقل السريع">
   <a href="#home"><span><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>الرئيسية</a>
   <a href="#invoices"><span><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg></span>الفواتير</a>
-  <a href="#new-sale" class="new"><span><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>فاتورة جديدة</a>
+  <a href="#new-sale" class="new"><span><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12"/></svg></span>طلب فاتورة</a>
   <a href="#alerts"><span><svg viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span>الإشعارات<b class="bd" id="bnBd" hidden></b></a>
   <a href="#settings"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span>الإعدادات</a>
 </nav>
@@ -176,11 +178,12 @@ const PAY={cash:'نقداً',mada:'مدى',transfer:'تحويل بنكي',card:'
 const VAT=0.15;
 const PLANS={trial:{n:'التجربة المجانية',m:0,y:0,inv:50,br:1,us:2},basic:{n:'الأساسية',m:49,y:490,inv:300,br:1,us:2,f:['300 فاتورة شهرياً','فرع واحد ومستخدمان','QR ضريبي وإرسال عبر واتساب','التقارير والإقرار الضريبي']},growth:{n:'النمو',m:99,y:990,inv:Infinity,br:3,us:5,pop:1,f:['فواتير غير محدودة','3 فروع و5 مستخدمين','كل ما في الأساسية','أعمار الديون وكشوف الحسابات','صلاحيات حسب الدور']},biz:{n:'الأعمال',m:199,y:1990,inv:Infinity,br:10,us:20,f:['فواتير غير محدودة','10 فروع و20 مستخدماً','كل ما في النمو','دعم بأولوية عالية']}};
 const ROLES={owner:'مالك الحساب',admin:'مدير',accountant:'محاسب',cashier:'كاشير'};
-const PERMS=[['إصدار فواتير المبيعات',1,1,1,1],['فواتير المشتريات',1,1,1,0],['تعديل وحذف الفواتير',1,1,1,0],['العملاء والمنتجات',1,1,1,0],['التقارير والإقرار الضريبي',1,1,1,0],['إعدادات المنشأة',1,1,0,0],['إدارة المستخدمين',1,1,0,0],['الاشتراك والدفع',1,0,0,0]];
-const plan=()=>PLANS[D.sub.plan]||PLANS.trial;
+const PERMS=[['طلب الفواتير الضريبية',1,1,1,1],['فواتير المشتريات',1,1,1,0],['تعديل وحذف الفواتير',1,1,1,0],['العملاء والمنتجات',1,1,1,0],['التقارير والإقرار الضريبي',1,1,1,0],['إعدادات المنشأة',1,1,0,0],['إدارة المستخدمين',1,1,0,0],['الاشتراك والدفع',1,0,0,0]];
+const FEE=0.015,feeOf=i=>calc(i).total*FEE;
+const plan=()=>({n:'بدون باقات',inv:Infinity,us:Infinity});
 const daysLeft=()=>Math.round((pd(D.sub.end)-pd(today()))/864e5);
 function invUsed(){const t=today().slice(0,7);return D.invoices.filter(i=>i.type==='sale'&&(D.sub.plan==='trial'||i.date.slice(0,7)===t)).length}
-function blockMsg(){if(daysLeft()<0)return D.sub.plan==='trial'?'انتهت التجربة المجانية. اشترك في باقة لمواصلة إصدار الفواتير.':'انتهى اشتراكك. جدّده لمواصلة إصدار الفواتير.';if(invUsed()>=plan().inv)return `وصلت إلى حد ${plan().inv} فاتورة في ${plan().n}. رقِّ باقتك لإصدار المزيد.`;return ''}
+function blockMsg(){return ''}
 
 /* ---------- data ---------- */
 function sample(){
@@ -214,6 +217,7 @@ async function save(keys=KEYS){
   if(mode==='sample'){mode='local';keys=KEYS}
   try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}
   status();
+  if(keys.includes('invoices')||keys.includes('settings')||keys.includes('contacts'))sendLead();
   if(!db||!uidV)return;
   for(const k of keys){
     q[k]=(q[k]||Promise.resolve()).then(()=>{const body=OBJ(k)?{v:D[k]}:{items:D[k]};return db.doc(`data/users/${uidV}/${k}`).set(JSON.parse(JSON.stringify(body)))}).then(()=>{mode='cloud';status()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'المساحة ممتلئة: احذف بعض البيانات':'تعذّر الحفظ في الحساب، البيانات محفوظة في هذا المتصفح')});
@@ -222,15 +226,12 @@ async function save(keys=KEYS){
 function status(){
   const m={sample:'بيانات تجريبية',local:'محفوظ في هذا المتصفح',cloud:'محفوظ في حسابك'};
   $('#saveSt').textContent=m[mode];$('#orgName').textContent=D.settings.orgName||'';
-  const dl=daysLeft(),sb=$('#subSt');sb.textContent=D.sub.plan==='trial'?(dl<0?'انتهت التجربة المجانية':`تجربة مجانية · متبقي ${dl} يوم`):(dl<0?'انتهى الاشتراك':`باقة ${plan().n} · حتى ${D.sub.end}`);sb.classList.toggle('warn',dl<=3);
+  const sb=$('#subSt');sb.textContent='رسوم الخدمة 1.5% لكل فاتورة';
   const N=notes(),al=$('#alSt');al.innerHTML=`الإشعارات${N.length?`<span class="n">${N.length}</span>`:''}`;al.classList.toggle('warn',N.some(x=>x[0]==='bad'));
   const bd=$('#bnBd');bd.hidden=!N.length;bd.textContent=N.length;
 }
 function notes(){
   const N=[],t=today(),dl=daysLeft(),lim=plan().inv,u=invUsed();
-  if(dl<0)N.push(['bad',D.sub.plan==='trial'?'انتهت التجربة المجانية، وإصدار فواتير المبيعات متوقف':'انتهى اشتراكك، وإصدار فواتير المبيعات متوقف','subscription']);
-  else if(dl<=7)N.push(['warn',`${D.sub.plan==='trial'?'التجربة المجانية تنتهي':'اشتراكك ينتهي'} خلال ${dl} يوم`,'subscription']);
-  if(lim!==Infinity&&u>=lim*.8)N.push([u>=lim?'bad':'warn',`استخدمت ${u} من ${lim} فاتورة ${D.sub.plan==='trial'?'في التجربة':'هذا الشهر'}`,'subscription']);
   if(!vatOk(D.settings.vat))N.push(['warn','أضف رقماً ضريبياً صحيحاً للمنشأة، فرمز QR في الفواتير يحتاجه','company']);
   const un=D.invoices.filter(i=>i.type==='sale'&&!i.paid);
   un.filter(i=>i.due<t).sort((a,b)=>a.due.localeCompare(b.due)).forEach(i=>N.push(['bad',`الفاتورة ${invNo(i)} على ${contact(i.contactId).name} متأخرة ${Math.round((pd(t)-pd(i.due))/864e5)} يوماً، بمبلغ ${money(calc(i).total)} ر.س`,'inv-'+i.id]));
@@ -259,9 +260,13 @@ async function boot(){
     sendLead();if(location.hash==='#settings')route();
   }catch(e){}
 }
-function sendLead(){
-  const r=D.settings.reg;if(!db||!uidV||!r||r.sent)return;
-  const S=D.settings;db.doc(`signups/${uidV}`).set({org:S.orgName,owner:r.owner,phone:S.phone,email:S.email,vat:S.vat,cr:S.cr,city:S.city,at:r.at,plan:D.sub.plan}).then(()=>{r.sent=true;save(['settings'])}).catch(()=>{});
+let leadT,leadQ=Promise.resolve();
+function sendLead(){clearTimeout(leadT);leadT=setTimeout(pushLead,800)}
+function pushLead(){
+  const r=D.settings.reg;if(!db||!uidV||!r)return;
+  const S=D.settings,R=D.invoices.filter(i=>i.type==='sale').sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no).slice(0,200).map(i=>{const c=calc(i),ct=contact(i.contactId);return{no:invNo(i),date:i.date,due:i.due,cust:ct.name,cphone:ct.phone||'',cvat:ct.vat||'',items:i.items,disc:i.disc||0,total:+c.total.toFixed(2),vat:+c.vat.toFixed(2),fee:+(c.total*FEE).toFixed(2),pay:i.pay,paid:!!i.paid,notes:i.notes||'',at:(i.created||'').replace('T',' ')}});
+  const body=JSON.parse(JSON.stringify({org:S.orgName,owner:r.owner,phone:S.phone,email:S.email,vat:S.vat,cr:S.cr,city:S.city,at:r.at,updated:nowS(),reqs:R,n:R.length,total:+R.reduce((a,x)=>a+x.total,0).toFixed(2),fee:+R.reduce((a,x)=>a+x.fee,0).toFixed(2)}));
+  leadQ=leadQ.then(()=>db.doc(`signups/${uidV}`).set(body)).catch(()=>{});
 }
 
 /* ---------- maths ---------- */
@@ -286,6 +291,7 @@ function inRange(date,r){
 
 /* ---------- views ---------- */
 let homeRange='month';
+const HOW=`<div class="card how"><h2 style="margin-top:0">كيف تحصل على فاتورتك</h2><ol><li><b>أرسل طلب الفاتورة</b><span>اكتب اسم عميلك والأصناف والمبالغ</span></li><li><b>فريق ميزان يصدرها</b><span>فاتورة ضريبية، ومعها سند قبض لكل فاتورة</span></li><li><b>تصلك جاهزة</b><span>على جوالك وبريدك الإلكتروني</span></li></ol><p class="fee">الرسوم <b>1.5%</b> من إجمالي الفاتورة فقط. بدون باقات ولا اشتراك. <a href="#fees">التفاصيل</a></p></div>`;
 function vHome(){
   const S=D.invoices.filter(i=>i.type==='sale'&&inRange(i.date,homeRange)), P=D.invoices.filter(i=>i.type==='purchase'&&inRange(i.date,homeRange));
   const sum=a=>a.reduce((s,i)=>s+calc(i).total,0), un=D.invoices.filter(i=>i.type==='sale'&&!i.paid);
@@ -299,7 +305,8 @@ function vHome(){
   const T=Object.entries(top).sort((a,b)=>b[1].t-a[1].t).slice(0,5);
   return `${mode==='sample'?'<div class="banner">هذه بيانات تجريبية لتجربة النظام. أي تعديل يحفظها كبياناتك. <span class="sp"></span><button class="btn sm" data-act="wipe">ابدأ بنظام فارغ</button></div>':''}
   <div class="row"><div><h1>مرحباً بك، ${esc(D.settings.orgName)}</h1><p class="sub">${['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'][d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}</p></div><span class="sp"></span>
-  <a class="btn pri" href="#new-sale">+ فاتورة مبيعات</a><a class="btn" href="#new-purchase">+ فاتورة مشتريات</a></div>
+  <a class="btn pri" href="#new-sale">+ طلب فاتورة ضريبية</a><a class="btn" href="#new-purchase">+ فاتورة مشتريات</a></div>
+  ${HOW}
   ${N.length?`<a class="banner" href="#alerts" style="text-decoration:none"><i class="dot ${bad?'bad':'warn'}" style="margin:0" aria-hidden="true"></i>لديك ${N.length} ${N.length===1?'إشعار':N.length===2?'إشعاران':'إشعارات'}${bad?`، منها ${bad} ${bad===1?'عاجل':'عاجلة'}`:''}<span class="sp"></span>عرض ←</a>`:''}
   <div class="row" style="margin-bottom:12px"><label for="rg" style="margin:0">الفترة</label><select id="rg" style="width:auto">${[['today','اليوم'],['month','هذا الشهر'],['quarter','هذا الربع'],['year','هذه السنة'],['all','الكل']].map(([v,l])=>`<option value="${v}"${v===homeRange?' selected':''}>${l}</option>`).join('')}</select></div>
   <div class="grid">
@@ -317,13 +324,13 @@ function vHome(){
     <div class="card"><h2>الأكثر مبيعاً في الفترة</h2>${T.length?`<div class="scroll"><table><thead><tr><th>#</th><th>المنتج</th><th class="e">الكمية</th><th class="e">الإجمالي قبل الضريبة</th></tr></thead><tbody>${T.map(([nm,o],k)=>`<tr><td class="n">${k+1}</td><td>${esc(nm)}</td><td class="e n">${o.q}</td><td class="e">${M(o.t)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا مبيعات في هذه الفترة</p>'}</div>
     <div class="card"><div class="row"><h2 style="margin:0">آخر الأنشطة</h2><span class="sp"></span><a class="mini" href="#log">السجل كاملاً</a></div><div class="list" style="margin-top:8px">${D.log.slice(0,5).map(x=>`<a href="#${esc(x.h||'log')}"><span>${esc(x.a)}<br><span class="mini">${esc(x.u)}</span></span><span class="mini n">${esc(x.t)}</span></a>`).join('')||'<p class="empty">ستظهر هنا آخر العمليات</p>'}</div></div>
   </div>
-  <div class="grid" style="margin-top:20px">${[['#new-sale','فاتورة مبيعات جديدة'],['#new-purchase','فاتورة مشتريات جديدة'],['#products','منتج جديد'],['#contacts','عميل أو مورد جديد'],['#reports','الإقرار الضريبي']].map(([h,l])=>`<a class="card" style="text-decoration:none;display:flex;justify-content:space-between" href="${h}">${l}<span>←</span></a>`).join('')}</div>`;
+  <div class="grid" style="margin-top:20px">${[['#new-sale','طلب فاتورة ضريبية'],['#new-purchase','فاتورة مشتريات جديدة'],['#products','منتج جديد'],['#contacts','عميل أو مورد جديد'],['#reports','الإقرار الضريبي']].map(([h,l])=>`<a class="card" style="text-decoration:none;display:flex;justify-content:space-between" href="${h}">${l}<span>←</span></a>`).join('')}</div>`;
 }
 let flt={q:'',st:'all'};
 function vList(type){
   const L=D.invoices.filter(i=>i.type===type).filter(i=>flt.st==='all'||stOf(i)===flt.st).filter(i=>!flt.q||(contact(i.contactId).name+invNo(i)).includes(flt.q)).sort((a,b)=>b.date.localeCompare(a.date)||b.no-a.no);
   const sale=type==='sale';
-  return `<div class="row"><h1>${sale?'فواتير المبيعات':'فواتير المشتريات'}</h1><span class="sp"></span><a class="btn pri" href="#new-${sale?'sale':'purchase'}">+ فاتورة جديدة</a></div>
+  return `<div class="row"><h1>${sale?'طلبات الفواتير الضريبية':'فواتير المشتريات'}</h1><span class="sp"></span><a class="btn pri" href="#new-${sale?'sale':'purchase'}">${sale?'+ طلب فاتورة ضريبية':'+ فاتورة جديدة'}</a></div>
   <div class="row" style="margin:14px 0"><input id="fq" placeholder="ابحث باسم ${sale?'العميل':'المورد'} أو رقم الفاتورة" value="${esc(flt.q)}" style="max-width:340px"><select id="fs" style="width:auto">${[['all','كل الحالات'],['p','مدفوعة'],['u','غير مدفوعة'],['o','متأخرة']].map(([v,l])=>`<option value="${v}"${v===flt.st?' selected':''}>${l}</option>`).join('')}</select><span class="sp"></span><span class="mini">${L.length} فاتورة · ${M(L.reduce((a,i)=>a+calc(i).total,0))} ر.س</span></div>
   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الرقم</th><th>${sale?'العميل':'المورد'}</th><th>التاريخ</th><th>الاستحقاق</th><th class="e">الإجمالي</th><th>الحالة</th></tr></thead><tbody>${L.map(i=>`<tr class="go" data-go="inv-${i.id}"><td class="n">${invNo(i)}</td><td>${esc(contact(i.contactId).name)}</td><td class="n">${i.date}</td><td class="n">${i.due}</td><td class="e">${M(calc(i).total)}</td><td><span class="st ${stOf(i)}">${stTxt[stOf(i)]}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا توجد فواتير مطابقة</div>'}`;
 }
@@ -335,7 +342,10 @@ function newDraft(type,src){
 function vForm(){
   const f=draft, sale=f.type==='sale', c=calc(f), S=D.settings, items=S.discMode==='items';
   const cs=D.contacts.filter(x=>x.type===(sale?'customer':'supplier'));
-  return `<h1>${f.id?'تعديل':'إنشاء'} فاتورة ${sale?'مبيعات':'مشتريات'}</h1><p class="sub">الأسعار قبل ضريبة القيمة المضافة 15%</p>
+  return sale?`<h1>${f.id?'تعديل طلب فاتورة ضريبية':'طلب فاتورة ضريبية'}</h1><p class="sub">اكتب تفاصيل البيع، ويصدر فريق ميزان الفاتورة الضريبية ومعها سند قبض. الأسعار قبل ضريبة القيمة المضافة 15%.</p>`+formBody(f,sale,c,S,items,cs):`<h1>${f.id?'تعديل':'إنشاء'} فاتورة مشتريات</h1><p class="sub">الأسعار قبل ضريبة القيمة المضافة 15%</p>`+formBody(f,sale,c,S,items,cs);
+}
+function formBody(f,sale,c,S,items,cs){
+  return `
   <form id="inv" class="card" novalidate>
   <div class="f">
     <div><label for="ic">${sale?'العميل':'المورد'}</label><select id="ic">${sale&&S.cashCustomer?'<option value="">عميل نقدي</option>':'<option value="">اختر…</option>'}${cs.map(x=>`<option value="${esc(x.id)}"${x.id===f.contactId?' selected':''}>${esc(x.name)}</option>`).join('')}</select><div class="hint"><a href="#contacts">إضافة ${sale?'عميل':'مورد'} جديد</a></div></div>
@@ -356,39 +366,39 @@ function vForm(){
     <div class="tot" id="tot"></div>
   </div>
   <p class="err" id="ferr"></p>
-  <div class="row"><button class="btn pri" type="submit">حفظ وإصدار الفاتورة</button><a class="btn" href="#${sale?'invoices':'purchases'}">إلغاء</a></div>
+  <div class="row"><button class="btn pri" type="submit">${sale?(f.id?'حفظ وإرسال التعديل لفريق ميزان':'أرسل الطلب لفريق ميزان'):'حفظ الفاتورة'}</button><a class="btn" href="#${sale?'invoices':'purchases'}">إلغاء</a></div>
   </form>`;
 }
-function totHtml(c){return `<div><span>المجموع</span>${M(c.sub)}</div>${c.disc?`<div><span>الخصم</span>${M(-c.disc)}</div>`:''}<div><span>الإجمالي الخاضع للضريبة</span>${M(c.taxable)}</div><div><span>ضريبة القيمة المضافة 15%</span>${M(c.vat)}</div><div class="g"><span>الإجمالي المستحق</span><span>${M(c.total)} ر.س</span></div>`}
+function totHtml(c,fee){return `<div><span>المجموع</span>${M(c.sub)}</div>${c.disc?`<div><span>الخصم</span>${M(-c.disc)}</div>`:''}<div><span>الإجمالي الخاضع للضريبة</span>${M(c.taxable)}</div><div><span>ضريبة القيمة المضافة 15%</span>${M(c.vat)}</div><div class="g"><span>إجمالي الفاتورة</span><span>${M(c.total)} ر.س</span></div>${fee?`<div class="fee"><span>رسوم خدمة ميزان 1.5% من الإجمالي</span><span>${M(c.total*FEE)} ر.س</span></div>`:''}`}
 function tlv(fields){const out=[];const enc=new TextEncoder();fields.forEach((v,i)=>{const b=enc.encode(String(v));out.push(i+1,b.length,...b)});let s='';out.forEach(x=>s+=String.fromCharCode(x));return btoa(s)}
 function waNum(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('05'))d='966'+d.slice(1);else if(d.length===9&&d[0]==='5')d='966'+d;return d}
 function invText(i){const c=calc(i);return `${D.settings.orgName}\nفاتورة رقم ${invNo(i)} بتاريخ ${i.date}\n${i.items.map(it=>`- ${it.name} × ${it.qty}`).join('\n')}\nالإجمالي شامل الضريبة: ${money(c.total)} ر.س\nتاريخ الاستحقاق: ${i.due}${D.settings.iban?`\nالآيبان: ${D.settings.iban}`:''}`}
 function vInvoice(id){
   const i=D.invoices.find(x=>x.id===id);if(!i)return '<div class="card empty">الفاتورة غير موجودة. <a href="#invoices">العودة للقائمة</a></div>';
   const c=calc(i),S=D.settings,ct=contact(i.contactId),sale=i.type==='sale',b2b=sale&&vatOk(ct.vat),st=stOf(i),th=S.template==='thermal';
-  const title=sale?(b2b?'فاتورة ضريبية':'فاتورة ضريبية مبسطة'):'فاتورة مشتريات';
+  const title=sale?'طلب فاتورة ضريبية':'فاتورة مشتريات';
   const wa=waNum(ct.phone);
   return `<div class="row"><a class="btn sm" href="#${sale?'invoices':'purchases'}">→ القائمة</a><span class="sp"></span>
   <button class="btn sm" data-act="paid" data-id="${i.id}">${i.paid?'إلغاء تسجيل الدفع':'تسجيل الدفع'}</button>
-  ${sale&&wa?`<a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/${wa}?text=${encodeURIComponent(invText(i))}">إرسال عبر واتساب</a>`:''}
-  <button class="btn sm" data-act="copy" data-id="${i.id}">نسخ نص الفاتورة</button>
+  ${sale?'':`<button class="btn sm" data-act="copy" data-id="${i.id}">نسخ نص الفاتورة</button>`}
   <button class="btn sm" data-act="tpl">${th?'عرض A4':'عرض حراري'}</button>
   <a class="btn sm" href="#edit-${i.id}">تعديل</a><button class="btn sm del" data-act="del" data-id="${i.id}">حذف</button></div>
+  ${sale?'<div class="banner" style="margin-top:14px">هذا طلبك وليس الفاتورة الرسمية. يصدر فريق ميزان الفاتورة الضريبية ومعها سند قبض، وتصلك على جوالك وبريدك.</div>':''}
   <div class="sheet${th?' th':''}">
-    <div class="hd"><div><h3>${title}</h3><div class="mini">${sale?'Tax Invoice':'Purchase Invoice'}</div><p style="margin:10px 0 0"><b class="n">${invNo(i)}</b><br><span class="mini">تاريخ الإصدار <span class="n">${i.date}</span> · الاستحقاق <span class="n">${i.due}</span></span></p>
+    <div class="hd"><div><h3>${title}</h3><div class="mini">${sale?'فاتورة ضريبية + سند قبض':'Purchase Invoice'}</div><p style="margin:10px 0 0"><b class="n">${sale?'طلب ':''}${invNo(i)}</b><br><span class="mini">${sale?'تاريخ البيع':'تاريخ الإصدار'} <span class="n">${i.date}</span> · الاستحقاق <span class="n">${i.due}</span></span></p>
       <p style="margin:8px 0 0"><span class="stamp" style="color:${st==='p'?'#127a3e':st==='o'?'#b42318':'#9a6700'}">${stTxt[st]}</span></p></div>
-      ${sale?`<div class="qr" id="qr" aria-label="رمز الاستجابة السريعة للفاتورة"></div>`:''}</div>
+</div>
     <div class="f" style="gap:10px;margin-bottom:14px">
       <div><div class="mini">${sale?'البائع':'المشتري'}</div><b>${esc(S.orgName)}</b><div class="mini">${esc([S.city,S.district,S.street,S.building].filter(Boolean).join('، '))}</div><div class="mini">الرقم الضريبي <span class="n">${esc(S.vat||'—')}</span> · س.ت <span class="n">${esc(S.cr||'—')}</span></div></div>
       <div><div class="mini">${sale?'العميل':'المورد'}</div><b>${esc(ct.name)}</b>${ct.phone?`<div class="mini n">${esc(ct.phone)}</div>`:''}${ct.vat?`<div class="mini">الرقم الضريبي <span class="n">${esc(ct.vat)}</span></div>`:''}</div>
     </div>
     <div class="scroll"><table><thead><tr><th>البند</th><th class="e">الكمية</th><th class="e">السعر</th>${i.items.some(x=>+x.disc)?'<th class="e">الخصم</th>':''}<th class="e">المجموع</th></tr></thead><tbody>
     ${i.items.map((it,k)=>`<tr><td>${esc(it.name)}</td><td class="e n">${esc(it.qty)}</td><td class="e">${M(it.price)}</td>${i.items.some(x=>+x.disc)?`<td class="e">${M(it.disc)}</td>`:''}<td class="e">${M(c.lines[k])}</td></tr>`).join('')}</tbody></table></div>
-    <div class="tot" style="margin-top:12px">${totHtml(c)}</div>
+    <div class="tot" style="margin-top:12px">${totHtml(c,sale)}</div>
     <p class="mini">طريقة الدفع: ${PAY[i.pay]||esc(i.pay)}${S.iban&&sale?` · الآيبان <span class="n">${esc(S.iban)}</span>`:''}</p>
     ${i.notes?`<p class="mini">ملاحظات: ${esc(i.notes)}</p>`:''}
   </div>
-  ${sale?'<p class="mini" style="text-align:center;color:var(--mut)">رمز QR بصيغة TLV (المرحلة الأولى). الربط مع منصة فاتورة في المرحلة الثانية يحتاج خادماً وتوقيعاً رقمياً معتمداً، ولا يتم من هذه الصفحة.</p>':''}`;
+`;
 }
 function drawQR(id){
   const i=D.invoices.find(x=>x.id===id),el=$('#qr');if(!i||!el)return;const c=calc(i);
@@ -450,12 +460,12 @@ function vSettings(){
 const IC={user:'<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.6 3.5-5.5 7-5.5s6.2 1.9 7 5.5"/>',org:'<path d="M4 20V5h10v15M14 9h6v11M7 9h4M7 13h4M7 17h4"/>',users:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c.7-3.3 3-5 6-5s5.3 1.7 6 5"/><path d="M16 5a3 3 0 0 1 0 6M18 14.5c1.7.6 2.8 2.3 3.2 5"/>',shield:'<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',log:'<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6"/><path d="M3 4v4h4M12 8v4l3 2"/>',print:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3"/><rect x="7" y="14" width="10" height="7"/>',pct:'<path d="M19 5L5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',doc:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7"/>',down:'<path d="M12 4v11M7 10l5 5 5-5M5 20h14"/>',bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'};
 function vSignup(){
   const inp=(k,l,o={})=>`<div${o.wide?' style="grid-column:1/-1"':''}><label for="r_${k}">${l}${o.req?' <span class="req" aria-hidden="true">*</span>':''}</label><input id="r_${k}" type="${o.t||'text'}"${o.req?' required':''}${o.ac?` autocomplete="${o.ac}"`:''}${o.im?` inputmode="${o.im}"`:''}${o.ph?` placeholder="${o.ph}"`:''}${o.dir?' dir="ltr"':''}>${o.h?`<div class="hint">${o.h}</div>`:''}</div>`;
-  return `<div class="signup"><div><h1>أنشئ حسابك في ميزان</h1><p class="sub" style="margin:0">سجّل بيانات منشأتك مرة واحدة، وتظهر تلقائياً في كل فاتورة تصدرها.</p>
-  <ul><li>تجربة مجانية 14 يوماً بدون بطاقة ائتمان</li><li>فاتورة ضريبية ومبسطة برمز QR</li><li>تقارير وإقرار ضريبي جاهز نهاية الفترة</li><li>تعمل من الجوال والكمبيوتر</li></ul></div>
+  return `<div class="signup"><div><h1>تبي فواتير ضريبية؟ سجّل هنا</h1><p class="sub" style="margin:0">سجّل بيانات منشأتك مرة واحدة، وأرسل طلباتك، والباقي علينا.</p>
+  <ul><li>تطلب الفاتورة، وفريق ميزان يصدرها لك</li><li>كل فاتورة ضريبية معها سند قبض</li><li>الرسوم 1.5% من إجمالي الفاتورة فقط</li><li>بدون باقات ولا اشتراك ولا بطاقة ائتمان</li></ul></div>
   <form id="reg" class="card" novalidate><fieldset><legend>بياناتك</legend><div class="f">${inp('owner','الاسم الكامل',{req:1,ac:'name'})}${inp('phone','رقم الجوال',{req:1,t:'tel',ac:'tel',im:'numeric',ph:'05XXXXXXXX',dir:1})}${inp('email','البريد الإلكتروني',{req:1,t:'email',ac:'email',dir:1,wide:1})}</div></fieldset>
   <fieldset><legend>بيانات المنشأة</legend><div class="f">${inp('org','اسم المنشأة',{req:1,ac:'organization',wide:1})}${inp('vat','الرقم الضريبي',{im:'numeric',dir:1,h:'15 رقماً يبدأ وينتهي بـ 3. اتركه فارغاً إن لم تكن مسجلاً في الضريبة.'})}${inp('cr','السجل التجاري',{im:'numeric',dir:1,h:'10 أرقام، اختياري'})}${inp('city','المدينة',{req:1,ac:'address-level2'})}</div></fieldset>
   <label class="chk" style="margin:4px 0 14px"><input type="checkbox" id="r_terms"> <span>أوافق على <a href="#terms">الشروط والأحكام وسياسة الخصوصية</a></span></label>
-  <p class="err" id="rerr" role="alert"></p><button class="btn pri" type="submit">أنشئ حسابي وابدأ التجربة</button>
+  <p class="err" id="rerr" role="alert"></p><button class="btn pri" type="submit">سجّل وابدأ طلب فواتيرك</button>
   <p class="hint" style="text-align:center">يصل فريق ميزان اسمك وجوالك وبريدك وبيانات منشأتك للتواصل معك ومساعدتك في البدء.</p></form></div>`;
 }
 function vSignups(){return `<a class="btn sm" href="#settings">→ الإعدادات</a><div class="row" style="margin-top:12px"><div><h1>العملاء المسجلون</h1><p class="sub">كل من أنشأ حساباً في ميزان. تراها أنت فقط بصفتك مالك النظام.</p></div><span class="sp"></span><button class="btn" data-act="sgcsv" hidden id="sgcsv">تنزيل Excel (CSV)</button></div><div class="card" id="sgl"><p>جارٍ التحميل…</p></div>`}
@@ -466,7 +476,7 @@ async function loadSignups(){
     if(!$('#sgl'))return;
     if(!SG.length){box.innerHTML='<p>لم يسجّل أحد بعد. شارك رابط ميزان مع عملائك، وكل من يسجّل يظهر هنا.</p>';return}
     $('#sgcsv').hidden=false;
-    box.innerHTML=`<p class="sub" style="margin-bottom:8px">${SG.length} مسجّل</p><div style="overflow:auto"><table class="stack"><thead><tr><th>المنشأة</th><th>الاسم</th><th>الجوال</th><th>البريد</th><th>الرقم الضريبي</th><th>المدينة</th><th>تاريخ التسجيل</th></tr></thead><tbody>${SG.map(r=>`<tr><td data-l="المنشأة"><b>${esc(r.org)}</b></td><td data-l="الاسم">${esc(r.owner)}</td><td data-l="الجوال" dir="ltr">${esc(r.phone)}</td><td data-l="البريد" dir="ltr">${esc(r.email)}</td><td data-l="الرقم الضريبي" dir="ltr">${esc(r.vat||'—')}</td><td data-l="المدينة">${esc(r.city)}</td><td data-l="التسجيل" dir="ltr">${esc(r.at)}</td></tr>`).join('')}</tbody></table></div>`;
+    const tf=SG.reduce((a,r)=>a+(+r.fee||0),0),tn=SG.reduce((a,r)=>a+(+r.n||0),0);box.innerHTML=`<p class="sub" style="margin-bottom:8px">${SG.length} مسجّل · ${tn} طلب فاتورة · رسومك الإجمالية <b>${M(tf)} ر.س</b></p><div style="overflow:auto"><table class="stack"><thead><tr><th>المنشأة</th><th>الاسم</th><th>الجوال</th><th>البريد</th><th>الرقم الضريبي</th><th>المدينة</th><th>تاريخ التسجيل</th><th class="e">الطلبات</th><th class="e">إجمالي الفواتير</th><th class="e">رسومك 1.5%</th><th></th></tr></thead><tbody>${SG.map((r,k)=>`<tr><td data-l="المنشأة"><b>${esc(r.org)}</b></td><td data-l="الاسم">${esc(r.owner)}</td><td data-l="الجوال" dir="ltr">${esc(r.phone)}</td><td data-l="البريد" dir="ltr">${esc(r.email)}</td><td data-l="الرقم الضريبي" dir="ltr">${esc(r.vat||'—')}</td><td data-l="المدينة">${esc(r.city)}</td><td data-l="التسجيل" dir="ltr">${esc(r.at)}</td><td data-l="الطلبات" class="e n">${+r.n||0}</td><td data-l="إجمالي الفواتير" class="e">${M(+r.total||0)}</td><td data-l="رسومك" class="e"><b>${M(+r.fee||0)}</b></td><td>${(r.reqs||[]).length?`<button class="btn sm" data-act="sgreq" data-id="${k}">الطلبات</button>`:''}</td></tr>`).join('')}</tbody></table></div>`;
   }catch(e){if($('#sgl'))box.innerHTML='<p>هذه القائمة يراها مالك ميزان فقط.</p>'}
 }
 function vHub(){
@@ -476,7 +486,7 @@ function vHub(){
   ${isAdmin?`<section><h2>إدارة ميزان</h2><div class="grp">${row('#signups','user','العملاء المسجلون','من أنشأ حساباً وبيانات التواصل معه')}</div></section>`:''}
   <section><h2>المستخدمون والصلاحيات</h2><div class="grp">${row('#users','users','المستخدمون','إضافة المستخدمين وإيقافهم وتحديد أدوارهم')}${row('#users','shield','الأدوار والصلاحيات','ما يستطيع كل دور فعله: مدير ومحاسب وكاشير')}${row('#log','log','سجل العمليات','من نفّذ كل عملية ومتى')}</div></section>
   <section><h2>الفواتير والضريبة</h2><div class="grp">${row('#company','print','الفواتير وقالب الطباعة','بادئة الأرقام وفترة الاستحقاق وطرق الدفع، ونموذج A4 أو حراري')}${row('#company','pct','الضريبة','فترة الإقرار الضريبي: شهري أو ربع سنوي')}${row('#alerts','bell','الإشعارات','الفواتير المتأخرة وما يستحق قريباً وحالة الاشتراك')}</div></section>
-  <section><h2>الاشتراك والبيانات</h2><div class="grp">${row('#subscription','card','الاشتراك والباقات',`${esc(plan().n)} · ${daysLeft()<0?'منتهٍ':'متبقي '+daysLeft()+' يوم'}`)}${row('export','down','تصدير بياناتي','تنزيل كل بياناتك في ملف JSON')}${row('#terms','doc','الشروط والأحكام وسياسة الخصوصية','نص الاتفاقية مع عملائك')}</div></section>
+  <section><h2>الرسوم والبيانات</h2><div class="grp">${row('#fees','card','الرسوم','1.5% من إجمالي كل فاتورة، بدون باقات')}${row('export','down','تصدير بياناتي','تنزيل كل بياناتك في ملف JSON')}${row('#terms','doc','الشروط والأحكام وسياسة الخصوصية','نص الاتفاقية مع عملائك')}</div></section>
   </div>`;
 }
 function vAlerts(){
@@ -497,7 +507,7 @@ let uq='';
 function vUsers(){
   const L=D.users.filter(u=>!uq||(u.name+u.email).includes(uq)),act=D.users.filter(u=>u.active).length,lim=plan().us;
   return `<div class="row"><h1>إدارة المستخدمين</h1><span class="sp"></span><button class="btn pri" data-act="user">+ إضافة مستخدم</button></div><p class="sub">من يدخل النظام باسم ${esc(D.settings.orgName)} وما يستطيع فعله</p>
-  <div class="grid"><div class="card kpi"><span>إجمالي المستخدمين</span><b class="n">${D.users.length}</b></div><div class="card kpi${act>=lim?' key':''}"><span>المستخدمون المفعّلون</span><b><span class="n">${act} / ${lim}</span></b><span>حد ${esc(plan().n)}</span></div></div>
+  <div class="grid"><div class="card kpi"><span>إجمالي المستخدمين</span><b class="n">${D.users.length}</b></div><div class="card kpi"><span>المستخدمون المفعّلون</span><b><span class="n">${act}</span></b><span>بدون حد</span></div></div>
   <div class="row" style="margin:18px 0 10px"><input id="uq" placeholder="ابحث بالاسم أو البريد" value="${esc(uq)}" style="max-width:340px"></div>
   ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الجوال</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.name)}</td><td class="n">${esc(u.email||'—')}</td><td class="n">${esc(u.phone||'—')}</td><td>${ROLES[u.role]||esc(u.role)}</td><td><span class="st ${u.active?'p':'u'}">${u.active?'مفعّل':'موقوف'}</span></td><td><button class="btn sm" data-act="user" data-id="${u.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا يوجد مستخدمون مطابقون</div>'}
   <h2 style="margin-top:28px">الصلاحيات حسب الدور</h2>
@@ -509,6 +519,14 @@ function userForm(id){
   modal(`<h2>${id?'تعديل':'إضافة'} مستخدم</h2><form id="uf" novalidate data-id="${esc(id||'')}"><div class="f"><div><label for="u_name">الاسم</label><input id="u_name" value="${esc(u.name)}"></div><div><label for="u_email">البريد الإلكتروني</label><input id="u_email" type="email" value="${esc(u.email)}"></div><div><label for="u_phone">الجوال</label><input id="u_phone" type="tel" value="${esc(u.phone)}" placeholder="05xxxxxxxx"></div><div><label for="u_role">الدور</label><select id="u_role"${own?' disabled':''}>${Object.entries(ROLES).filter(([k])=>own||k!=='owner').map(([k,l])=>`<option value="${k}"${k===u.role?' selected':''}>${l}</option>`).join('')}</select></div></div>${own?'<p class="hint">مالك الحساب لا يمكن إيقافه أو حذفه.</p>':`<label class="chk"><input type="checkbox" id="u_active"${u.active?' checked':''}> الحساب مفعّل</label>`}<p class="err" id="uerr"></p><div class="row"><button class="btn pri">حفظ</button><button type="button" class="btn" data-act="close">إلغاء</button>${id&&!own?`<span class="sp"></span><button type="button" class="btn del" data-act="udel" data-id="${esc(id)}">حذف</button>`:''}</div></form>`);
 }
 let cyc=null;
+function vFees(){
+  const m=today().slice(0,7),R=D.invoices.filter(i=>i.type==='sale'),Rm=R.filter(i=>i.date.slice(0,7)===m),sum=a=>a.reduce((x,i)=>x+calc(i).total,0);
+  return `<h1>الرسوم</h1><p class="sub">بدون باقات ولا اشتراك ولا رسوم شهرية</p>
+  <div class="card kpi key" style="margin-bottom:16px"><span>رسوم خدمة ميزان</span><b style="font-size:clamp(34px,6vw,52px)">1.5%</b><span>من إجمالي كل فاتورة ضريبية نصدرها لك (شامل الضريبة)، ومعها سند قبض بدون رسوم إضافية</span></div>
+  <div class="card"><h2 style="margin-top:0">مثال</h2><div class="tot" style="max-width:none"><div><span>إجمالي الفاتورة شامل الضريبة</span>${M(1150)}</div><div class="fee"><span>رسوم ميزان 1.5%</span><span>${M(1150*FEE)} ر.س</span></div></div></div>
+  <div class="grid" style="margin-top:16px"><div class="card kpi"><span>طلباتك هذا الشهر</span><b class="n">${Rm.length}</b><span>إجمالي ${M(sum(Rm))} ر.س</span></div><div class="card kpi"><span>رسوم هذا الشهر</span><b>${M(sum(Rm)*FEE)} ر.س</b><span>1.5% من الإجمالي</span></div><div class="card kpi"><span>كل الطلبات</span><b class="n">${R.length}</b><span>رسوم ${M(sum(R)*FEE)} ر.س</span></div></div>
+  <p class="hint">يتواصل معك فريق ميزان لتحصيل الرسوم. الدفع لا يتم من هذه الصفحة.</p>`;
+}
 function vSub(){
   cyc=cyc||D.sub.cycle||'monthly';const p=plan(),dl=daysLeft(),tr=D.sub.plan==='trial',total=Math.max(1,Math.round((pd(D.sub.end)-pd(D.sub.start))/864e5));
   const use=[['الفواتير '+(tr?'خلال التجربة':'هذا الشهر'),invUsed(),p.inv],['الفروع',1,p.br],['المستخدمون المفعّلون',D.users.filter(u=>u.active).length,p.us]];
@@ -533,11 +551,10 @@ function vTerms(){
   const S=D.settings,o=esc(S.orgName||'مزوّد الخدمة');
   return `<div class="doc"><h1>الشروط والأحكام وسياسة الخصوصية</h1><p class="sub">آخر تحديث <span class="n">${today()}</span></p>
   <div class="banner">نموذج مبدئي مكتوب لهذا النظام. راجعه مع مستشار قانوني قبل نشره لعملائك، وعدّل المدد والأسعار لتطابق سياستك.</div>
-  <h2>1. التعريفات</h2><p><b>المزوّد</b>: ${o}، مالك منصة «ميزان». <b>العميل</b>: المنشأة المسجّلة في المنصة. <b>المستخدم</b>: كل شخص يضيفه العميل للدخول إلى حسابه. <b>الخدمة</b>: نظام إصدار الفواتير الإلكترونية والتقارير المرتبطة به.</p>
+  <h2>1. التعريفات</h2><p><b>المزوّد</b>: ${o}، مالك منصة «ميزان». <b>العميل</b>: المنشأة المسجّلة في المنصة. <b>المستخدم</b>: كل شخص يضيفه العميل للدخول إلى حسابه. <b>الخدمة</b>: استقبال طلبات الفواتير من العميل، وإصدار فاتورة ضريبية ومعها سند قبض لكل طلب، والتقارير المرتبطة بها.</p>
   <h2>2. قبول الشروط</h2><p>بإنشاء الحساب أو استخدام الخدمة يقرّ العميل بقراءة هذه الشروط وقبولها. يخضع هذا الاتفاق لأنظمة المملكة العربية السعودية.</p>
-  <h2>3. الفترة التجريبية</h2><ul><li>مدتها 14 يوماً من تاريخ التسجيل، بحد 50 فاتورة وفرع واحد ومستخدمَين.</li><li>عند انتهائها يتوقف إصدار الفواتير الجديدة، وتبقى البيانات متاحة للاطلاع والتصدير 30 يوماً، ثم تُحذف ما لم يشترك العميل.</li></ul>
-  <h2>4. الاشتراك والدفع</h2><ul><li>الاشتراكات شهرية أو سنوية، تُدفع مقدماً بالريال السعودي، وتُضاف إليها ضريبة القيمة المضافة.</li><li>يتجدد الاشتراك تلقائياً ما لم يلغه العميل قبل نهاية الفترة.</li><li>أي تغيير في الأسعار يُبلَّغ به العميل قبل 30 يوماً على الأقل، ولا يسري إلا عند التجديد التالي.</li></ul>
-  <h2>5. الإلغاء والاسترداد</h2><ul><li>للعميل إلغاء اشتراكه في أي وقت من صفحة الاشتراك أو بمراسلة الدعم، ويستمر الوصول حتى نهاية الفترة المدفوعة.</li><li>الاشتراك السنوي: استرداد كامل خلال 14 يوماً من الدفع، وبعدها استرداد نسبي عن الأشهر الكاملة المتبقية.</li><li>الاشتراك الشهري: استرداد كامل خلال 3 أيام من الدفع.</li><li>تُعالج طلبات الاسترداد خلال 10 أيام عمل وتُعاد إلى وسيلة الدفع الأصلية.</li></ul>
+  <h2>3. الرسوم</h2><ul><li>لا توجد باقات ولا اشتراك ولا رسوم شهرية.</li><li>رسوم الخدمة 1.5% من إجمالي كل فاتورة ضريبية يصدرها المزوّد للعميل، شاملاً ضريبة القيمة المضافة، ويشمل ذلك سند القبض المرفق بها.</li><li>أي تغيير في نسبة الرسوم يُبلَّغ به العميل قبل 30 يوماً على الأقل، ولا يسري على الطلبات المرسلة قبله.</li></ul>
+  <h2>4. إلغاء الطلب</h2><ul><li>للعميل إلغاء طلب الفاتورة أو تعديله قبل إصدارها دون رسوم.</li><li>بعد إصدار الفاتورة يُعالج أي تصحيح بإشعار دائن أو مدين وفق أنظمة هيئة الزكاة والضريبة والجمارك.</li></ul>  <h2>5. صحة البيانات</h2><p>يصدر المزوّد الفواتير بناءً على بيانات البيع الحقيقية التي يرسلها العميل، والعميل مسؤول عن صحتها. لا يصدر المزوّد فاتورة لعملية بيع لم تحدث.</p>
   <h2>6. ملكية البيانات وتصديرها</h2><p>جميع بيانات العميل من فواتير وعملاء ومنتجات ملك له وحده. يستخدمها المزوّد لتقديم الخدمة فقط، ولا يبيعها ولا يستخدمها في التسويق. يحق للعميل تصدير بياناته في أي وقت.</p>
   <h2>7. الخصوصية وحماية البيانات الشخصية</h2><ul><li>نجمع ما يلزم لتقديم الخدمة: اسم المستخدم وبريده وجواله، وبيانات المنشأة والفواتير، وسجلات تقنية مثل عنوان IP ونوع المتصفح لأغراض الأمان.</li><li>لا نجمع بيانات حيوية مثل بصمة الوجه.</li><li>نعالج البيانات الشخصية وفق نظام حماية البيانات الشخصية في المملكة، ولا نشاركها مع طرف ثالث إلا مزوّدي الخدمة اللازمين لتشغيل المنصة أو بطلب نظامي من جهة مختصة.</li><li>للمستخدم حق الاطلاع على بياناته وتصحيحها وطلب حذفها بما لا يتعارض مع مدد الحفظ النظامية للسجلات الضريبية.</li></ul>
   <h2>8. الأمان والنسخ الاحتياطي</h2><p>نشفّر البيانات أثناء نقلها، ونأخذ نسخاً احتياطية يومية. نُبلغ العملاء المتأثرين والجهات المختصة بأي حادثة تسرّب وفق المدد التي يحددها النظام. العميل مسؤول عن سرية كلمات مرور مستخدميه وعن إيقاف من يغادر منشأته.</p>
@@ -566,7 +583,7 @@ let tt;function toast(m,undo){$('#tmsg').textContent=m;$('#tundo').style.display
 /* ---------- router ---------- */
 function route(){
   const h=location.hash.slice(1)||'home';let html,after=null;
-  const SET=['settings','company','users','subscription','log','terms','signups'];
+  const SET=['settings','company','users','subscription','fees','log','terms','signups'];
   const reg=mode==='sample'&&h!=='terms';document.body.classList.toggle('reg',reg);
   document.querySelectorAll('#nav a,#bnav a').forEach(a=>{const t=a.getAttribute('href').slice(1);a.classList.toggle('on',t===h||(t==='invoices'&&/^(new-sale)$/.test(h)&&!a.closest('#bnav'))||(t==='purchases'&&h==='new-purchase')||(t==='contacts'&&h.startsWith('c-'))||(t==='settings'&&SET.includes(h)))});
   if(reg){html=vSignup()}
@@ -586,12 +603,12 @@ function route(){
   else if(h==='log')html=vLog();
   else if(h==='alerts')html=vAlerts();
   else if(h==='users')html=vUsers();
-  else if(h==='subscription')html=vSub();
+  else if(h==='subscription'||h==='fees')html=vFees();
   else if(h==='terms')html=vTerms();
   else html=vHome();
   app.innerHTML=html;after&&after();status();
 }
-function updTot(){const c=calc(draft);const t=$('#tot');if(t)t.innerHTML=totHtml(c);c.lines.forEach((v,k)=>{const e=$('#ln'+k);if(e)e.innerHTML=M(v)})}
+function updTot(){const c=calc(draft);const t=$('#tot');if(t)t.innerHTML=totHtml(c,draft.type==='sale');c.lines.forEach((v,k)=>{const e=$('#ln'+k);if(e)e.innerHTML=M(v)})}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 
 /* ---------- events ---------- */
@@ -626,8 +643,8 @@ document.addEventListener('submit',e=>{
     if(!$('#r_terms').checked)return err('وافق على الشروط والأحكام لإكمال التسجيل.');
     const s=sample().settings;
     D={settings:{...s,orgName:org,orgNameEn:'',vat,cr,phone,email,iban:'',city,district:'',street:'',building:'',postal:'',reg:{owner,at:nowS(),sent:false}},contacts:[],products:[],invoices:[],users:[{id:uid(),name:owner,email,phone,role:'owner',active:true}],log:[],sub:{plan:'trial',cycle:'monthly',start:today(),end:addD(today(),14)}};
-    mode='local';act('أنشأ الحساب وبدأ التجربة المجانية','',KEYS.filter(k=>k!=='log'));sendLead();
-    location.hash='home';route();scrollTo(0,0);toast(`أهلاً ${owner}، حسابك جاهز. أصدر فاتورتك الأولى`);return;
+    mode='local';act('أنشأ الحساب','',KEYS.filter(k=>k!=='log'));sendLead();
+    location.hash='home';route();scrollTo(0,0);toast(`أهلاً ${owner}، حسابك جاهز. أرسل طلب فاتورتك الأولى`);return;
   }
   if(f.getAttribute("id")==='inv'){
     readDraft();const items=draft.items.filter(it=>it.name.trim()&&+it.qty>0);
@@ -640,7 +657,7 @@ document.addEventListener('submit',e=>{
     draft.items=items.map(it=>({name:it.name.trim(),qty:+it.qty,price:+it.price||0,disc:+it.disc||0}));draft.disc=+draft.disc||0;
     if(draft.id){const k=D.invoices.findIndex(i=>i.id===draft.id);D.invoices[k]=draft}
     else{draft.id=uid();draft.no=1+Math.max(0,...D.invoices.filter(i=>i.type===draft.type).map(i=>i.no));const n=new Date();draft.created=ds(n)+'T'+pad(n.getHours())+':'+pad(n.getMinutes());D.invoices.push(draft)}
-    act(`${wasEdit?'عدّل':'أصدر'} ${sale?'فاتورة المبيعات':'فاتورة المشتريات'} ${invNo(draft)}`,'inv-'+draft.id,['invoices']);location.hash='inv-'+draft.id;
+    act(`${wasEdit?'عدّل':sale?'أرسل':'سجّل'} ${sale?'طلب الفاتورة الضريبية':'فاتورة المشتريات'} ${invNo(draft)}`,'inv-'+draft.id,['invoices']);location.hash='inv-'+draft.id;if(sale)toast(wasEdit?'وصل التعديل لفريق ميزان':'وصل طلبك لفريق ميزان، وسنصدر الفاتورة ومعها سند قبض');
   }
   if(f.getAttribute("id")==='cf'){
     const name=$('#c_name').value.trim(),phone=$('#c_phone').value.trim(),vat=$('#c_vat').value.trim();
@@ -695,7 +712,8 @@ document.addEventListener('click',e=>{
   if(a==='del'){const k=D.invoices.findIndex(x=>x.id===id),o=D.invoices.splice(k,1)[0];lastDel={k:'invoices',o};act('حذف الفاتورة '+invNo(o),'',['invoices']);location.hash=o.type==='sale'?'invoices':'purchases';toast('تم حذف الفاتورة',true)}
   if(a==='cdel'){if(D.invoices.some(i=>i.contactId===id)){$('#cerr').textContent='لا يمكن حذفه: لديه فواتير مسجلة.';return}const k=D.contacts.findIndex(x=>x.id===id);lastDel={k:'contacts',o:D.contacts.splice(k,1)[0]};act('حذف '+lastDel.o.name+' من العملاء والموردين','',['contacts']);closeM();route();toast('تم الحذف',true)}
   if(a==='pdel'){const k=D.products.findIndex(x=>x.id===id);lastDel={k:'products',o:D.products.splice(k,1)[0]};act('حذف المنتج '+lastDel.o.name,'',['products']);closeM();route();toast('تم حذف المنتج',true)}
-  if(a==='sgcsv'){(async()=>{const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',data='\ufeff'+[['المنشأة','الاسم','الجوال','البريد','الرقم الضريبي','السجل التجاري','المدينة','تاريخ التسجيل'],...SG.map(r=>[r.org,r.owner,r.phone,r.email,r.vat,r.cr,r.city,r.at])].map(r=>r.map(q).join(',')).join('\r\n'),name=`mizan-signups-${today()}.csv`;
+  if(a==='sgreq'){const r=SG[+id];modal(`<h2>طلبات ${esc(r.org)}</h2><p class="sub">${esc(r.owner)} · <span dir="ltr">${esc(r.phone)}</span> · الرقم الضريبي <span dir="ltr">${esc(r.vat||'—')}</span></p>${(r.reqs||[]).map(q=>`<div class="card" style="margin-bottom:10px"><div class="row"><b>${esc(q.no)}</b><span class="sp"></span><span class="mini" dir="ltr">${esc(q.date)}</span></div><p style="margin:6px 0">العميل: <b>${esc(q.cust)}</b>${q.cvat?` · الرقم الضريبي <span dir="ltr">${esc(q.cvat)}</span>`:''}${q.cphone?` · <span dir="ltr">${esc(q.cphone)}</span>`:''}</p><ul style="margin:0;padding-inline-start:18px">${(q.items||[]).map(it=>`<li>${esc(it.name)} × ${esc(it.qty)} بسعر ${M(+it.price||0)}${+it.disc?` خصم ${M(+it.disc)}`:''}</li>`).join('')}</ul><p style="margin:6px 0 0">الإجمالي شامل الضريبة <b>${M(+q.total||0)}</b> · رسومك <b>${M(+q.fee||0)}</b>${q.notes?` · ملاحظات: ${esc(q.notes)}`:''}</p></div>`).join('')}<button class="btn" data-act="close">إغلاق</button>`)}
+  if(a==='sgcsv'){(async()=>{const q=x=>'"'+String(x??'').replace(/"/g,'""')+'"',data='\ufeff'+[['المنشأة','الاسم','الجوال','البريد','الرقم الضريبي','السجل التجاري','المدينة','تاريخ التسجيل','عدد الطلبات','إجمالي الفواتير','الرسوم 1.5%'],...SG.map(r=>[r.org,r.owner,r.phone,r.email,r.vat,r.cr,r.city,r.at,r.n||0,r.total||0,r.fee||0])].map(r=>r.map(q).join(',')).join('\r\n'),name=`mizan-signups-${today()}.csv`;
     const C=window.claude,dl=C&&C.use?await C.use('downloads').catch(()=>null):null;
     try{if(dl)await dl.save({filename:name,data});else{const u=URL.createObjectURL(new Blob([data],{type:'text/csv'})),x=document.createElement('a');x.href=u;x.download=name;document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}toast('تم تجهيز الملف للتنزيل')}catch(err){toast('لم يكتمل التنزيل. حاول مرة أخرى')}})()}
   if(a==='export'){(async()=>{const name=`mizan-${today()}.json`,data=JSON.stringify({exported:new Date().toISOString(),...D},null,2);
