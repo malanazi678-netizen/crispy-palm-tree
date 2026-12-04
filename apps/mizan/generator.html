@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مولّد الفاتورة الضريبية المجاني | ميزان</title>
+<meta name="description" content="أنشئ فاتورة ضريبية أو ضريبية مبسطة أو عادية مجاناً، مع رمز QR للمرحلة الأولى والمبلغ كتابة، واطبعها أو احفظها PDF دون حساب.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* Same family as the Mizan site: ink nav, white ground, yellow for the one action.
+   Left: the form. Right: the live invoice sheet, which is all that prints. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6570,#9aa6b2);--line:light-dark(#e3e7eb,#26303a);--pan:light-dark(#f4f6f8,#171e26);--yel:#ffd84a;--ok:light-dark(#127a3e,#5fd08e);--bad:light-dark(#b42318,#ff8a7a);--warn:light-dark(#9a6700,#f3c14b)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:76px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
+.n{font-family:Manrope,"IBM Plex Sans Arabic",sans-serif;direction:ltr;unicode-bidi:isolate;white-space:nowrap}
+a{color:inherit}
+.w{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:#101418;color:#fff;border-bottom:1px solid #26303a}
+.top .w{display:flex;align-items:center;gap:20px;min-height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:22px;text-decoration:none}
+.logo i{width:34px;height:34px;border-radius:8px;background:var(--yel);display:grid;place-items:center;color:#101418;font-style:normal;font-family:Manrope;font-weight:800}
+.links{display:flex;gap:18px;font-size:15px}.links a{text-decoration:none;color:#c7d0d9}.links a:hover{color:#fff}
+.sp{flex:1}
+.btn{font:inherit;font-size:16px;min-height:46px;padding:9px 20px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+.btn:hover{background:var(--pan)}
+.btn.y{background:var(--yel);color:#101418;border-color:var(--yel)}.btn.y:hover{filter:brightness(.95)}
+.btn.d{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:40px;font-size:15px;padding:6px 14px}
+.btn.x{border:0;background:none;color:var(--bad);min-height:40px;padding:6px 10px}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+h1{font-size:clamp(32px,4.6vw,50px);line-height:1.12;margin:0 0 12px;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,36px);line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 8px}
+.intro{padding-block:40px 24px;border-bottom:1px solid var(--line)}
+.intro p{max-width:62ch;color:var(--mut);margin:0}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;padding-block:28px 56px;align-items:start}
+.card{border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--bg);margin-bottom:16px}
+.card h3 small{font-weight:400;color:var(--mut);font-size:14px;display:block}
+label{display:block;font-size:15px;font-weight:500;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:16px;width:100%;min-height:46px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+textarea{min-height:80px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+.types{display:grid;gap:10px}
+.types label{margin:0;display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;font-weight:400}
+.types label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.types input{width:20px;min-height:20px;margin-top:4px;accent-color:#101418}
+.types b{display:block}.types span{font-size:14px;color:var(--mut)}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.item .g3{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px}
+.item .g3 label{margin-top:8px}
+.item .r{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px;color:var(--mut)}
+.tpls{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.tpls button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 4px 6px;cursor:pointer;display:grid;gap:6px;justify-items:center}
+.tpls button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);font-weight:700}
+.tpls svg{width:100%;max-width:56px;height:auto}
+.drop{border:1.5px dashed var(--line);border-radius:12px;padding:16px;text-align:center;margin-top:12px}
+.drop img{max-height:64px;max-width:160px;display:block;margin:0 auto 8px}
+.color{display:flex;gap:10px;align-items:center;margin-top:12px}
+.color input[type=color]{width:52px;padding:4px;flex:none}
+.color input[type=text]{width:8.5em;flex:none}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.err{color:var(--bad);font-size:14px;margin:4px 0 0}
+.pv{position:sticky;top:84px}
+.pvbar{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.chk{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.chk summary{cursor:pointer;font-weight:700;display:flex;gap:8px;align-items:center}
+.chk ul{margin:8px 0 0;padding:0 20px 0 0}.chk li{margin:3px 0}
+.chk .ok{color:var(--ok)}.chk .no{color:var(--bad)}.chk .wn{color:var(--warn)}
+.acts{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.acts .btn{flex:1 1 9em}
+.toast{position:fixed;bottom:20px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:#101418;color:#fff;border-radius:10px;padding:10px 16px;display:none;gap:14px;align-items:center;z-index:9;font-size:15px}
+.toast button{font:inherit;background:none;border:0;color:var(--yel);font-weight:700;cursor:pointer;min-height:36px}
+
+/* ---------- invoice sheet: always light, like paper ---------- */
+.sheet{--b:#3d5a6c;color-scheme:light;background:#fff;color:#101418;border:1px solid #e3e7eb;border-radius:12px;overflow:hidden;font-size:14px;line-height:1.55;box-shadow:0 6px 24px rgb(16 20 24/.08);position:relative;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet .in{padding:24px}
+.sheet .hd{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.sheet .ttl{font-size:22px;font-weight:700;margin:0;color:var(--b)}
+.sheet .en{font-family:Manrope,sans-serif;font-size:12px;color:#5b6570;letter-spacing:.04em}
+.sheet .lg{max-height:56px;max-width:140px;display:block;margin-bottom:8px}
+.sheet .meta{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;margin-top:10px;font-size:13px}
+.sheet .meta span:nth-child(odd){color:#5b6570}
+.sheet .qr{width:112px;height:112px;flex:none;display:grid;place-items:center;text-align:center;font-size:11px;color:#5b6570;border:1px dashed #c9d0d6;border-radius:8px;padding:6px}
+.sheet .qr.on{border:0;padding:0}
+.sheet .qr img,.sheet .qr canvas{width:112px!important;height:112px!important}
+.sheet .parts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0}
+.sheet .parts h4{margin:0 0 2px;font-size:13px;color:var(--b)}
+.sheet .parts p{margin:0;font-size:13px}
+.sheet .parts .m{color:#5b6570}
+.sheet table{width:100%;border-collapse:collapse;font-size:13px}
+.sheet th{text-align:start;font-weight:700;color:var(--b);padding:8px 6px;border-bottom:2px solid var(--b)}
+.sheet td{padding:8px 6px;border-bottom:1px solid #e3e7eb;vertical-align:top}
+.sheet .e{text-align:end}
+.sheet .tot{margin-top:12px;margin-inline-start:auto;width:min(100%,300px);font-size:13px}
+.sheet .tot div{display:flex;justify-content:space-between;gap:12px;padding:4px 0}
+.sheet .tot .g{border-top:2px solid #101418;margin-top:4px;padding-top:8px;font-size:16px;font-weight:700}
+.sheet .words{margin-top:10px;font-size:13px;background:#f4f6f8;border-radius:8px;padding:8px 10px}
+.sheet .ft{margin-top:14px;font-size:12px;color:#5b6570;border-top:1px solid #e3e7eb;padding-top:10px}
+.sheet .wm{position:absolute;inset:auto 0 40%;text-align:center;font-size:56px;font-weight:700;color:rgb(180 35 24/.08);transform:rotate(-14deg);pointer-events:none}
+/* modern */
+.sheet[data-t=modern]{border-top:8px solid var(--b)}
+/* classic */
+.sheet[data-t=classic] .in{border:3px double #101418;margin:12px;padding:18px}
+.sheet[data-t=classic] .ttl{color:#101418;text-align:center}
+.sheet[data-t=classic] .hd{flex-direction:row}
+.sheet[data-t=classic] th,.sheet[data-t=classic] td{border:1px solid #b9c1c8}
+.sheet[data-t=classic] th{background:#f4f6f8;color:#101418}
+.sheet[data-t=classic] .parts h4{color:#101418}
+/* simple */
+.sheet[data-t=simple]{box-shadow:none}
+.sheet[data-t=simple] .ttl,.sheet[data-t=simple] th,.sheet[data-t=simple] .parts h4{color:#101418}
+.sheet[data-t=simple] th{border-bottom:1px solid #101418;font-weight:500}
+/* pro */
+.sheet[data-t=pro] .band{background:var(--b);color:#fff;padding:20px 24px}
+.sheet[data-t=pro] .band .ttl{color:#fff}.sheet[data-t=pro] .band .en,.sheet[data-t=pro] .band .meta span:nth-child(odd){color:rgb(255 255 255/.75)}
+.sheet[data-t=pro] .band .qr{background:#fff;border-radius:8px;padding:4px;width:120px;height:120px}
+.sheet[data-t=pro] .tot .g{background:var(--b);color:#fff;border:0;border-radius:8px;padding:8px 10px}
+/* creative */
+.sheet[data-t=creative]::before,.sheet[data-t=creative]::after{content:"";position:absolute;border-radius:50%;background:var(--b);opacity:.12;pointer-events:none}
+.sheet[data-t=creative]::before{width:180px;height:180px;inset-inline-end:-60px;top:-70px}
+.sheet[data-t=creative]::after{width:90px;height:90px;inset-inline-start:-30px;bottom:-30px}
+.sheet[data-t=creative] .ttl{font-size:26px}
+.sheet[data-t=creative] th{border:0;background:color-mix(in srgb,var(--b) 10%,#fff)}
+.sheet[data-t=creative] th:first-child{border-radius:0 8px 8px 0}.sheet[data-t=creative] th:last-child{border-radius:8px 0 0 8px}
+.sheet[data-t=creative] .tot .g{border:0;background:#101418;color:#fff;border-radius:999px;padding:8px 16px}
+
+/* ---------- reading content ---------- */
+.band{padding-block:clamp(44px,6vw,80px);border-top:1px solid var(--line)}
+.band.p{background:var(--pan)}
+.prose{max-width:72ch}
+.prose p,.prose li{color:var(--mut)}.prose b{color:var(--ink)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:16px;margin-top:20px;counter-reset:s}
+.steps .card{margin:0}.steps h3::before{counter-increment:s;content:counter(s) ". ";font-family:Manrope}
+.steps p{margin:0;color:var(--mut);font-size:16px}
+table.t{width:100%;border-collapse:collapse;font-size:16px;margin-top:12px;background:var(--bg);border-radius:12px;overflow:hidden}
+table.t th,table.t td{text-align:start;padding:12px;border-bottom:1px solid var(--line)}
+table.t th{background:var(--pan)}
+ol.req{padding:0 22px 0 0}ol.req li{margin:6px 0}
+.calc{font-size:16px}
+.calc li{margin:4px 0}
+details.q{border-bottom:1px solid var(--line);padding:14px 0}
+details.q summary{cursor:pointer;font-weight:700;font-size:18px}
+details.q p{margin:8px 0 0;color:var(--mut)}
+.cta{background:#101418;color:#eef1f4;border-radius:16px;padding:clamp(24px,4vw,40px);display:flex;gap:20px;align-items:center;flex-wrap:wrap}
+.cta p{color:#c7d0d9;margin:0;max-width:56ch}
+footer{background:#101418;color:#9aa6b2;font-size:15px;padding:28px 0}
+footer .w{display:flex;gap:18px;flex-wrap:wrap}footer a{color:#c7d0d9;text-decoration:none}footer a:hover{color:#fff}
+
+@media(max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}.pv{position:static}.links{display:none}}
+@media(max-width:520px){.g2,.item .g3{grid-template-columns:1fr}.tpls{grid-template-columns:repeat(3,1fr)}.sheet .in{padding:16px}.sheet .parts{grid-template-columns:1fr}.sheet .hd{flex-direction:column-reverse}.top .btn{display:none}}
+
+@media print{
+  @page{size:A4;margin:10mm}
+  body{background:#fff;font-size:12px}
+  .np,.top,footer,.band,.intro,.toast{display:none!important}
+  .tool{display:block;padding:0}.pv{position:static}
+  .sheet{box-shadow:none;border:0;border-radius:0;font-size:12px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="w">
+  <a class="logo" href="https://claude.ai/artifact/CPj8y2nKcGC9oejwm7GZKm" id="home"><i>م</i>ميزان</a>
+  <nav class="links" aria-label="أقسام الصفحة"><a href="#tool">الأداة</a><a href="#types">أنواع الفواتير</a><a href="#req">المتطلبات</a><a href="#faq">الأسئلة الشائعة</a></nav>
+  <span class="sp"></span>
+  <a class="btn y" href="https://claude.ai/artifact/Ksy3gTXQ9t9chMVtm9To1R">ابدأ تجربتك المجانية</a>
+</div></header>
+
+<main>
+<section class="intro"><div class="w">
+  <h1>مولّد الفاتورة الضريبية المجاني</h1>
+  <p>اختر نوع الفاتورة، واكتب بيانات منشأتك والبنود، وشاهد الفاتورة تتكوّن أمامك برمز QR والمبلغ كتابةً. اطبعها أو احفظها PDF مباشرة، دون حساب ودون بطاقة.</p>
+</div></section>
+
+<div class="w tool" id="tool">
+  <form class="np" id="f" novalidate autocomplete="on">
+    <div class="card"><h3>أولاً، اختر نوع الفاتورة<small>نضبط طريقة حساب الضريبة والحقول المطلوبة حسب اختيارك.</small></h3>
+      <div class="types" role="radiogroup" aria-label="نوع الفاتورة">
+        <label><input type="radio" name="type" value="simp"><div><b>فاتورة ضريبية مبسطة</b><span>للمسجّل الذي يبيع لأفراد، أو لمنشأة بأقل من 1,000 ريال. الأسعار شاملة الضريبة وبيانات المشتري اختيارية.</span></div></label>
+        <label><input type="radio" name="type" value="std"><div><b>فاتورة ضريبية</b><span>للمسجّل في التعامل بين المنشآت. اسم المشتري وعنوانه مطلوبان، والسعر قبل الضريبة.</span></div></label>
+        <label><input type="radio" name="type" value="reg"><div><b>فاتورة عادية</b><span>لغير المسجّل في ضريبة القيمة المضافة. بلا ضريبة ولا رقم ضريبي ولا رمز QR.</span></div></label>
+      </div>
+    </div>
+
+    <div class="card"><h3>بيانات الفاتورة</h3>
+      <div class="g2">
+        <div><label for="no">رقم الفاتورة</label><input id="no" data-k="no" maxlength="40"></div>
+        <div><label for="dt">تاريخ ووقت الإصدار</label><input id="dt" data-k="dt" type="datetime-local"></div>
+      </div>
+      <label for="sd">تاريخ التوريد <span class="hint">(إن اختلف عن تاريخ الإصدار)</span></label><input id="sd" data-k="sd" type="date">
+    </div>
+
+    <div class="card"><h3>بيانات البائع</h3>
+      <label for="s_name">اسم المنشأة <span class="hint">كما في شهادة التسجيل</span></label><input id="s_name" data-k="s.name" maxlength="100" autocomplete="organization">
+      <div class="vatf"><label for="s_vat">الرقم الضريبي</label><input id="s_vat" data-k="s.vat" class="n" inputmode="numeric" maxlength="15" placeholder="3XXXXXXXXXXXXX3" style="text-align:end"><p class="err" id="e_svat"></p></div>
+      <div class="g2">
+        <div><label for="s_cr">السجل التجاري</label><input id="s_cr" data-k="s.cr" class="n" inputmode="numeric" maxlength="20" style="text-align:end"></div>
+        <div><label for="s_city">المدينة</label><input id="s_city" data-k="s.city" maxlength="60"></div>
+      </div>
+      <label for="s_addr">العنوان <span class="hint">الحي والشارع ورقم المبنى</span></label><input id="s_addr" data-k="s.addr" maxlength="140">
+      <div class="g2">
+        <div><label for="s_phone">الجوال</label><input id="s_phone" data-k="s.phone" type="tel" class="n" maxlength="20" style="text-align:end"></div>
+        <div><label for="s_mail">البريد الإلكتروني</label><input id="s_mail" data-k="s.mail" type="email" class="n" maxlength="80" style="text-align:end"></div>
+      </div>
+    </div>
+
+    <div class="card"><h3>بيانات المشتري <small id="bhint"></small></h3>
+      <label for="b_name">الاسم</label><input id="b_name" data-k="b.name" maxlength="100">
+      <div class="vatf"><label for="b_vat">الرقم الضريبي للمشتري <span class="hint">إن كان مسجّلاً</span></label><input id="b_vat" data-k="b.vat" class="n" inputmode="numeric" maxlength="15" style="text-align:end"><p class="err" id="e_bvat"></p></div>
+      <div class="g2">
+        <div><label for="b_city">المدينة</label><input id="b_city" data-k="b.city" maxlength="60"></div>
+        <div><label for="b_phone">الجوال</label><input id="b_phone" data-k="b.phone" type="tel" class="n" maxlength="20" style="text-align:end"></div>
+      </div>
+      <label for="b_addr">العنوان</label><input id="b_addr" data-k="b.addr" maxlength="140">
+    </div>
+
+    <div class="card"><h3>بنود الفاتورة <small id="phint"></small></h3>
+      <div id="items"></div>
+      <button type="button" class="btn" id="add" style="width:100%">+ إضافة بند</button>
+      <div class="g2" style="margin-top:6px">
+        <div id="ratef"><label for="rate">نسبة الضريبة</label><select id="rate" data-k="rate"><option value="15">15% (النسبة الأساسية)</option><option value="0">0% (نسبة صفرية)</option></select></div>
+      </div>
+    </div>
+
+    <div class="card"><h3>ملاحظات وشروط</h3>
+      <label for="notes" class="hint" style="margin-top:0">مثل طريقة الدفع أو الآيبان أو شروط الاسترجاع</label><textarea id="notes" data-k="notes" maxlength="500"></textarea>
+    </div>
+
+    <div class="card"><h3>القوالب والهوية<small>جرّب قالباً آخر، وبياناتك تنتقل معه.</small></h3>
+      <div class="tpls" id="tpls"></div>
+      <div class="drop" id="drop"></div>
+      <input type="file" id="logo" accept="image/png,image/jpeg,image/svg+xml" hidden>
+      <div class="color"><label for="clr" style="margin:0">اللون الرئيسي</label><span class="sp"></span><input type="color" id="clr" aria-label="اختيار اللون"><input type="text" id="clrt" class="n" maxlength="7" aria-label="رمز اللون" style="text-align:end"></div>
+    </div>
+  </form>
+
+  <div class="pv" id="preview">
+    <div class="pvbar np"><b>معاينة مباشرة</b><span class="sp"></span><a class="btn sm" href="#f" id="back" hidden>العودة إلى البيانات</a></div>
+    <div class="sheet" id="sheet" aria-live="polite"></div>
+    <details class="chk np" id="chk"></details>
+    <div class="acts np">
+      <button class="btn d" id="pdf" type="button">حفظ PDF</button>
+      <button class="btn" id="prt" type="button">طباعة</button>
+      <button class="btn" id="new" type="button">مستند جديد</button>
+    </div>
+    <p class="hint np">زر «حفظ PDF» يفتح نافذة الطباعة في متصفحك: اختر «حفظ بتنسيق PDF» وجهةً. بياناتك تبقى في هذا المتصفح فقط ولا تُرسل إلى أي خادم.</p>
+  </div>
+</div>
+
+<section class="band p" id="how"><div class="w">
+  <h2>كيف تنشئ الفاتورة</h2>
+  <div class="steps">
+    <div class="card"><h3>اختر نوع الفاتورة</h3><p>مبسطة إن كنت تبيع لأفراد، أو ضريبية إن كنت تبيع لمنشأة، أو عادية إن لم تكن مسجّلاً في الضريبة.</p></div>
+    <div class="card"><h3>أدخل بيانات البائع</h3><p>اسم المنشأة والرقم الضريبي المكوّن من 15 رقماً ويبدأ وينتهي بالرقم 3، ثم العنوان.</p></div>
+    <div class="card"><h3>أضف البنود</h3><p>الوصف والكمية والسعر والخصم. تُحسب الضريبة والإجمالي والمبلغ كتابةً تلقائياً.</p></div>
+    <div class="card"><h3>احفظها PDF</h3><p>راجع قائمة الحقول الإلزامية تحت المعاينة، ثم احفظ الفاتورة أو اطبعها.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="types"><div class="w">
+  <h2>أي نوع يناسبك</h2>
+  <div class="scroll" style="overflow-x:auto"><table class="t">
+    <thead><tr><th></th><th>عادية</th><th>ضريبية مبسطة</th><th>ضريبية</th></tr></thead>
+    <tbody>
+      <tr><td><b>لمن</b></td><td>غير المسجّل في الضريبة</td><td>المسجّل حين يبيع لفرد، أو لمنشأة بأقل من 1,000 ريال</td><td>المسجّل حين يبيع لمنشأة أو جهة حكومية</td></tr>
+      <tr><td><b>الأسعار</b></td><td>بلا ضريبة</td><td>شاملة الضريبة عادةً</td><td>قبل الضريبة ثم تُضاف</td></tr>
+      <tr><td><b>بيانات المشتري</b></td><td>اختيارية</td><td>اختيارية</td><td>الاسم والعنوان مطلوبان، والرقم الضريبي إن وُجد</td></tr>
+      <tr><td><b>رمز QR</b></td><td>لا</td><td>نعم</td><td>نعم</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">الفاتورة العادية لا تُسمّى فاتورة ضريبية ولا يُطالب فيها بضريبة. إن كنت مسجّلاً فاختر أحد النوعين الضريبيين.</p>
+</div></section>
+
+<section class="band p" id="req"><div class="w prose">
+  <h2>البيانات الإلزامية في الفاتورة الضريبية</h2>
+  <p>تحدد المادة 53 من اللائحة التنفيذية لنظام ضريبة القيمة المضافة ما يجب أن تتضمنه الفاتورة. باختصار:</p>
+  <ol class="req">
+    <li><b>العنوان:</b> «فاتورة ضريبية» أو «فاتورة ضريبية مبسطة» بوضوح.</li>
+    <li><b>البائع:</b> اسمه وعنوانه ورقم تسجيله الضريبي.</li>
+    <li><b>المشتري:</b> في الضريبية اسمه وعنوانه، ورقمه الضريبي إن كان مسجّلاً.</li>
+    <li><b>رقم تسلسلي</b> يميّز الفاتورة ولا يتكرر.</li>
+    <li><b>تاريخ الإصدار</b>، وتاريخ التوريد إن اختلف عنه.</li>
+    <li><b>وصف</b> السلع أو الخدمات وكمياتها وسعر الوحدة والخصم.</li>
+    <li><b>نسبة الضريبة ومبلغها</b> بالريال، منفصلاً عن المبلغ قبل الضريبة.</li>
+    <li><b>الإجمالي</b> شاملاً ضريبة القيمة المضافة.</li>
+    <li><b>رمز QR</b> في الفاتورة الضريبية والمبسطة، منذ بدء المرحلة الأولى من الفوترة الإلكترونية في 4 ديسمبر 2021.</li>
+    <li>البيانات <b>باللغة العربية</b>، ويجوز إضافة لغة أخرى بجانبها.</li>
+  </ol>
+  <p class="hint">هذا ملخص للتوعية وليس استشارة ضريبية. للحالات الخاصة راجع أدلة هيئة الزكاة والضريبة والجمارك أو محاسبك.</p>
+
+  <h2 style="margin-top:40px">كيف يعمل رمز QR في المرحلة الأولى</h2>
+  <p>تُرتّب خمسة حقول بصيغة TLV: رقم الوسم، ثم طول القيمة بالبايت، ثم القيمة نفسها. تُجمع الحقول وتُحوّل إلى نص Base64 يُرسم رمزاً.</p>
+  <div style="overflow-x:auto"><table class="t">
+    <thead><tr><th>الوسم</th><th>الحقل</th><th>مثال</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td>اسم البائع</td><td>مؤسسة الأمثلة التجارية</td></tr>
+      <tr><td class="n">2</td><td>الرقم الضريبي للبائع</td><td class="n">300000000000003</td></tr>
+      <tr><td class="n">3</td><td>تاريخ ووقت الإصدار</td><td class="n">2026-12-04T09:30:00Z</td></tr>
+      <tr><td class="n">4</td><td>الإجمالي شامل الضريبة</td><td class="n">4922.00</td></tr>
+      <tr><td class="n">5</td><td>مبلغ الضريبة</td><td class="n">642.00</td></tr>
+    </tbody>
+  </table></div>
+  <p class="hint">القيم توضيحية ولا تخص منشأة حقيقية.</p>
+
+  <h2 style="margin-top:40px">مثال محسوب</h2>
+  <p>فاتورة ضريبية فيها بندان: تصميم هوية بسعر 2,000 ريال، و3 ساعات تدريب بسعر 800 ريال للساعة مع خصم 5%.</p>
+  <ol class="calc">
+    <li>البند الأول: <span class="n">2,000.00</span> ر.س</li>
+    <li>البند الثاني: <span class="n">3 × 800 × 0.95 = 2,280.00</span> ر.س</li>
+    <li>المجموع قبل الضريبة: <span class="n">2,000 + 2,280 = 4,280.00</span> ر.س</li>
+    <li>الضريبة 15%: <span class="n">4,280 × 0.15 = 642.00</span> ر.س</li>
+    <li>الإجمالي: <span class="n">4,280 + 642 = 4,922.00</span> ر.س</li>
+  </ol>
+  <p>وفي المبسطة يبدأ الحساب من السعر الشامل: سعر شامل <span class="n">115</span> ريالاً يعني <span class="n">115 ÷ 1.15 = 100</span> قبل الضريبة و<span class="n">15</span> ريالاً ضريبة.</p>
+
+  <h2 style="margin-top:40px">ماذا ينتج المولّد، وماذا لا ينتج</h2>
+  <p>ينتج المولّد مستند فاتورة فيه الحقول وحساب الضريبة ورمز QR بصيغة المرحلة الأولى، تحفظه PDF أو تطبعه. <b>لا يحفظ ترقيماً متسلسلاً، ولا يمنع حذف فاتورة صادرة، ولا يؤرشف الفواتير، ولا يرسل شيئاً إلى منصة فاتورة.</b> هذه تكون داخل نظام فوترة مثل ميزان. والتصحيح بعد الإصدار يكون بإشعار دائن، لا بتعديل الأصل.</p>
+</div></section>
+
+<section class="band" id="faq"><div class="w prose">
+  <h2>أسئلة شائعة</h2>
+  <details class="q" open><summary>هل يمكنني إصدار فاتورة بدون رقم ضريبي؟</summary><p>نعم إن لم تكن مسجّلاً في ضريبة القيمة المضافة: اختر «فاتورة عادية». لا تتضمن ضريبة ولا رقماً ضريبياً ولا رمز QR.</p></details>
+  <details class="q"><summary>متى أستخدم الفاتورة المبسطة؟</summary><p>حين تبيع منشأتك المسجّلة لمستهلك فرد، مثل بيع منتج لعميل في متجر، أو حين تقل قيمة التوريد لمنشأة أخرى عن 1,000 ريال.</p></details>
+  <details class="q"><summary>متى أختار الفاتورة الضريبية؟</summary><p>عند البيع لمنشأة أو جهة حكومية. تتضمن اسم المشتري وعنوانه ورقمه الضريبي إن كان مسجّلاً، ويحتاجها المشتري عادةً لخصم ضريبة المدخلات.</p></details>
+  <details class="q"><summary>هل ملف PDF سجل فواتير نظامي؟</summary><p>لا. الملف مستند فاتورة فقط. الترقيم المتسلسل الذي لا يُعاد، ومنع حذف الفاتورة الصادرة، والأرشفة، والربط مع منصة فاتورة في المرحلة الثانية، تحتاج نظام فوترة.</p></details>
+  <details class="q"><summary>أين تُحفظ بياناتي؟</summary><p>في متصفحك فقط، حتى تعود إليها لاحقاً من الجهاز نفسه. لا نرسلها إلى أي خادم، وزر «مستند جديد» يمسحها.</p></details>
+</div></section>
+
+<section class="band"><div class="w"><div class="cta">
+  <div style="flex:1 1 22em"><h2 style="color:#fff">تصدر فاتورة لنفس العميل كل شهر؟</h2><p>في ميزان تُحفظ الفواتير والعملاء، بترقيم تلقائي، وكشف حساب لكل عميل، وإقرار ضريبي جاهز، وإرسال عبر واتساب.</p></div>
+  <a class="btn y" href="https://claude.ai/artifact/Ksy3gTXQ9t9chMVtm9To1R">ابدأ تجربتك المجانية</a>
+</div></div></section>
+</main>
+
+<footer><div class="w"><span>© <span id="yr"></span> ميزان</span><span class="sp"></span><a href="https://claude.ai/artifact/CPj8y2nKcGC9oejwm7GZKm" id="home2">الموقع الرئيسي</a><a href="https://claude.ai/artifact/Ksy3gTXQ9t9chMVtm9To1R#terms">الشروط والخصوصية</a></div></footer>
+
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button type="button" id="undo">تراجع</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='mizan-gen-v1';
+const pad=n=>String(n).padStart(2,'0');
+const nowLocal=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const fresh=()=>({type:'simp',no:'INV-0001',dt:nowLocal(),sd:'',s:{name:'',vat:'',cr:'',city:'',addr:'',phone:'',mail:''},b:{name:'',vat:'',city:'',addr:'',phone:''},items:[{d:'',q:1,p:0,disc:0}],rate:'15',notes:'',tpl:'modern',color:'#3d5a6c',logo:''});
+let G;try{G=Object.assign(fresh(),JSON.parse(localStorage.getItem(KEY)||'null')||{})}catch{G=fresh()}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+const vatOk=v=>/^3\d{13}3$/.test(String(v||''));
+const num=v=>{const x=parseFloat(String(v).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,''));return isFinite(x)?x:0};
+const r2=x=>Math.round((x+Number.EPSILON)*100)/100;
+const M=x=>r2(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+
+/* ---------- money in Arabic words ---------- */
+const ONES=['','واحد','اثنان','ثلاثة','أربعة','خمسة','ستة','سبعة','ثمانية','تسعة'];
+const TEENS=['عشرة','أحد عشر','اثنا عشر','ثلاثة عشر','أربعة عشر','خمسة عشر','ستة عشر','سبعة عشر','ثمانية عشر','تسعة عشر'];
+const TENS=['','','عشرون','ثلاثون','أربعون','خمسون','ستون','سبعون','ثمانون','تسعون'];
+const HUND=['','مائة','مئتان','ثلاثمائة','أربعمائة','خمسمائة','ستمائة','سبعمائة','ثمانمائة','تسعمائة'];
+function w999(n){const h=Math.floor(n/100),r=n%100,p=[];if(h)p.push(HUND[h]);if(r){if(r<10)p.push(ONES[r]);else if(r<20)p.push(TEENS[r-10]);else{const o=r%10,t=Math.floor(r/10);p.push(o?`${ONES[o]} و${TENS[t]}`:TENS[t])}}return p.join(' و')}
+function scale(n,one,two,few,many){if(n===1)return one;if(n===2)return two;if(n<=10)return `${w999(n)} ${few}`;return `${w999(n)} ${many}`}
+function words(n){if(!n)return 'صفر';const g=[[1e9,'مليار','ملياران','مليارات','مليار'],[1e6,'مليون','مليونان','ملايين','مليون'],[1e3,'ألف','ألفان','آلاف','ألف']],p=[];
+  for(const [v,...f] of g){const k=Math.floor(n/v);if(k){p.push(scale(k%1000,...f));n%=v}}if(n)p.push(w999(n));return p.join(' و')}
+function tafqeet(x){x=r2(x);const sar=Math.floor(x),h=Math.round((x-sar)*100);let s=`${words(sar)} ريال سعودي`;if(h)s+=` و${words(h)} هللة`;return `فقط ${s} لا غير`}
+
+/* ---------- calculation ---------- */
+function calc(){
+  const r=G.type==='reg'?0:num(G.rate)/100, inc=G.type==='simp';
+  const lines=G.items.map(it=>{const gross=num(it.q)*num(it.p),d=gross*Math.min(100,Math.max(0,num(it.disc)))/100,after=gross-d;
+    const net=inc?after/(1+r):after;return{gross,d,after,net:r2(net),vat:r2(net*r),tot:r2(net+net*r)}});
+  let net,vat,total;
+  if(inc){total=r2(lines.reduce((a,l)=>a+l.after,0));net=r2(total/(1+r));vat=r2(total-net)}
+  else{net=r2(lines.reduce((a,l)=>a+l.after,0));vat=r2(net*r);total=r2(net+vat)}
+  const disc=r2(lines.reduce((a,l)=>a+l.d,0));
+  return{lines,net,vat,total,disc,r,inc};
+}
+function tlv(fields){const enc=new TextEncoder(),out=[];fields.forEach((v,i)=>{const b=[...enc.encode(String(v))].slice(0,255);out.push(i+1,b.length,...b)});return btoa(String.fromCharCode(...out))}
+const stamp=()=>{const d=new Date(G.dt);return isNaN(d)?'':d.toISOString().slice(0,19)+'Z'};
+
+/* ---------- checks ---------- */
+function checks(c){
+  const L=[],t=G.type,s=G.s,b=G.b,add=(ok,txt,kind)=>L.push({ok,txt,kind:kind||(ok?'ok':'no')});
+  add(!!s.name.trim(),'اسم البائع');
+  add(!!G.no.trim(),'رقم الفاتورة');
+  add(!!G.dt,'تاريخ الإصدار');
+  add(G.items.some(i=>i.d.trim()&&num(i.p)>0),'بند واحد على الأقل بوصف وسعر');
+  if(t!=='reg'){add(vatOk(s.vat),'رقم ضريبي صحيح للبائع (15 رقماً يبدأ وينتهي بـ 3)');add(!!(s.city.trim()||s.addr.trim()),'عنوان البائع')}
+  if(t==='std'){add(!!b.name.trim(),'اسم المشتري');add(!!(b.city.trim()||b.addr.trim()),'عنوان المشتري')}
+  if(b.vat&&!vatOk(b.vat))add(false,'الرقم الضريبي للمشتري غير صحيح');
+  if(t==='reg'&&vatOk(s.vat))add(false,'أدخلت رقماً ضريبياً: إن كنت مسجّلاً فاختر نوعاً ضريبياً','wn');
+  if(t==='simp'&&vatOk(b.vat)&&c.total>=1000)add(false,'المشتري منشأة مسجّلة والمبلغ 1,000 ريال أو أكثر: الأنسب فاتورة ضريبية','wn');
+  return L;
+}
+
+/* ---------- form ---------- */
+const get=k=>k.split('.').reduce((o,p)=>o[p],G);
+const set=(k,v)=>{const p=k.split('.'),last=p.pop();p.reduce((o,x)=>o[x],G)[last]=v};
+function fillForm(){
+  $$('[data-k]').forEach(el=>el.value=get(el.dataset.k)??'');
+  $$('input[name=type]').forEach(r=>r.checked=r.value===G.type);
+  $('#clr').value=G.color;$('#clrt').value=G.color;
+  items();tpls();logoBox();typeUi();
+}
+function typeUi(){
+  const t=G.type;
+  $$('.vatf').forEach(x=>x.hidden=t==='reg');$('#ratef').hidden=t==='reg';
+  $('#bhint').textContent=t==='std'?'الاسم والعنوان مطلوبان في الفاتورة الضريبية':'اختيارية في هذا النوع';
+  $('#phint').textContent=t==='simp'?'الأسعار شاملة الضريبة':t==='std'?'الأسعار قبل الضريبة':'بلا ضريبة';
+}
+function items(){
+  const lab=G.type==='simp'?'السعر شامل الضريبة':'السعر';
+  $('#items').innerHTML=G.items.map((it,i)=>`<div class="item"><label for="d${i}" style="margin-top:0">وصف البند ${i+1}</label><input id="d${i}" data-i="${i}" data-f="d" value="${esc(it.d)}" maxlength="120">
+  <div class="g3"><div><label for="q${i}">الكمية</label><input id="q${i}" data-i="${i}" data-f="q" inputmode="decimal" class="n" style="text-align:end" value="${esc(it.q)}"></div>
+  <div><label for="p${i}">${lab}</label><input id="p${i}" data-i="${i}" data-f="p" inputmode="decimal" class="n" style="text-align:end" value="${esc(it.p)}"></div>
+  <div><label for="x${i}">خصم %</label><input id="x${i}" data-i="${i}" data-f="disc" inputmode="decimal" class="n" style="text-align:end" value="${esc(it.disc)}"></div></div>
+  <div class="r"><span>الإجمالي</span><b class="n" id="lt${i}" style="color:var(--ink)"></b><span class="sp"></span>${G.items.length>1?`<button type="button" class="btn x" data-del="${i}" aria-label="حذف البند ${i+1}">حذف</button>`:''}</div></div>`).join('');
+}
+const TPL=[['modern','حديث','<rect x="4" y="4" width="48" height="5" fill="currentColor"/><path d="M8 16h22M8 21h14M8 32h40M8 38h40M8 44h40" stroke="currentColor" stroke-width="1.5" opacity=".5"/><rect x="34" y="52" width="14" height="5" opacity=".35" fill="currentColor"/>'],
+['classic','كلاسيكي','<rect x="6" y="6" width="44" height="58" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M18 14h20M10 26h36M10 32h36M10 38h36M10 44h36" stroke="currentColor" stroke-width="1.2" opacity=".5"/>'],
+['simple','بسيط','<path d="M8 12h14M8 28h40M8 34h40M8 40h40" stroke="currentColor" stroke-width="1" opacity=".45"/><path d="M36 52h12" stroke="currentColor" stroke-width="2.5"/>'],
+['pro','احترافي','<rect x="4" y="4" width="48" height="16" rx="3" fill="currentColor"/><path d="M8 30h40M8 36h40M8 42h40" stroke="currentColor" stroke-width="1.2" opacity=".5"/><rect x="4" y="52" width="48" height="8" rx="3" fill="currentColor" opacity=".25"/>'],
+['creative','إبداعي','<circle cx="10" cy="10" r="5" fill="currentColor" opacity=".35"/><circle cx="48" cy="8" r="3" fill="currentColor" opacity=".6"/><path d="M8 22h16M8 32h40M8 38h40M8 44h40" stroke="currentColor" stroke-width="1.2" opacity=".5"/><circle cx="44" cy="56" r="4" fill="currentColor"/>']];
+function tpls(){$('#tpls').innerHTML=TPL.map(([k,n,svg])=>`<button type="button" data-tpl="${k}" aria-pressed="${G.tpl===k}"><svg viewBox="0 0 56 68" aria-hidden="true">${svg}</svg>${n}</button>`).join('')}
+function logoBox(){$('#drop').innerHTML=G.logo?`<img src="${G.logo}" alt="شعار المنشأة"><button type="button" class="btn sm" id="lgc">تغيير الشعار</button> <button type="button" class="btn x" id="lgx">إزالة</button>`:`<b>رفع شعار</b><p class="hint" style="margin:2px 0 10px">PNG أو JPG أو SVG · بحد أقصى 500 كيلوبايت</p><button type="button" class="btn sm" id="lgc">اختر ملفاً</button><p class="err" id="lge"></p>`}
+
+/* ---------- preview ---------- */
+let qrT;
+function render(){
+  const c=calc(),t=G.type,s=G.s,b=G.b;
+  c.lines.forEach((l,i)=>{const el=$('#lt'+i);if(el)el.textContent=M(l.after)+' ر.س'});
+  const title={simp:['فاتورة ضريبية مبسطة','SIMPLIFIED TAX INVOICE'],std:['فاتورة ضريبية','TAX INVOICE'],reg:['فاتورة','INVOICE']}[t];
+  const hasD=G.items.some(i=>num(i.disc)>0), shown=G.items.map((it,i)=>[it,c.lines[i]]).filter(([it,l])=>it.d.trim()||l.gross);
+  const addr=o=>[o.addr,o.city].filter(x=>x&&x.trim()).map(esc).join('، ');
+  const qrBox=t==='reg'?'':`<div class="qr" id="qr">${vatOk(s.vat)&&c.total>0?'':'يظهر رمز QR بعد إدخال رقم ضريبي صحيح وبنود الفاتورة'}</div>`;
+  const head=`<div class="hd"><div>${G.logo?`<img class="lg" src="${G.logo}" alt="">`:''}<p class="ttl">${title[0]}</p><div class="en">${title[1]}</div>
+    <div class="meta"><span>رقم الفاتورة</span><span class="n">${esc(G.no||'—')}</span><span>تاريخ الإصدار</span><span class="n">${esc((G.dt||'—').replace('T',' '))}</span>${G.sd?`<span>تاريخ التوريد</span><span class="n">${esc(G.sd)}</span>`:''}</div></div>${qrBox}</div>`;
+  const parts=`<div class="parts"><div><h4>البائع</h4><p><b>${esc(s.name)||'—'}</b></p>${addr(s)?`<p class="m">${addr(s)}</p>`:''}${t!=='reg'?`<p class="m">الرقم الضريبي: <span class="n">${esc(s.vat)||'—'}</span></p>`:''}${s.cr?`<p class="m">السجل التجاري: <span class="n">${esc(s.cr)}</span></p>`:''}${s.phone||s.mail?`<p class="m n">${esc([s.phone,s.mail].filter(Boolean).join(' · '))}</p>`:''}</div>
+    <div><h4>المشتري</h4><p><b>${esc(b.name)||'—'}</b></p>${addr(b)?`<p class="m">${addr(b)}</p>`:''}${b.vat?`<p class="m">الرقم الضريبي: <span class="n">${esc(b.vat)}</span></p>`:''}${b.phone?`<p class="m n">${esc(b.phone)}</p>`:''}</div></div>`;
+  const vatCol=t!=='reg';
+  const table=`<table><thead><tr><th>الوصف</th><th class="e">الكمية</th><th class="e">${t==='simp'?'السعر شامل':'سعر الوحدة'}</th>${hasD?'<th class="e">الخصم</th>':''}${vatCol?`<th class="e">قبل الضريبة</th><th class="e">الضريبة</th>`:''}<th class="e">الإجمالي</th></tr></thead><tbody>
+    ${shown.length?shown.map(([it,l])=>`<tr><td>${esc(it.d)||'—'}</td><td class="e n">${esc(num(it.q))}</td><td class="e n">${M(num(it.p))}</td>${hasD?`<td class="e n">${M(l.d)}</td>`:''}${vatCol?`<td class="e n">${M(l.net)}</td><td class="e n">${M(l.vat)}</td>`:''}<td class="e n">${M(vatCol?l.tot:l.after)}</td></tr>`).join(''):`<tr><td colspan="7" style="color:#5b6570;text-align:center">أضف بنود الفاتورة</td></tr>`}</tbody></table>`;
+  const pct=Math.round(c.r*100);
+  const tot=`<div class="tot">${c.disc&&!c.inc?`<div><span>المجموع قبل الخصم</span><span class="n">${M(c.net+c.disc)}</span></div><div><span>الخصم</span><span class="n">−${M(c.disc)}</span></div>`:''}
+    ${vatCol?`<div><span>المبلغ الخاضع للضريبة</span><span class="n">${M(c.net)}</span></div><div><span>ضريبة القيمة المضافة (${pct}%)</span><span class="n">${M(c.vat)}</span></div>`:''}
+    <div class="g"><span>${vatCol?'الإجمالي شامل الضريبة':'الإجمالي'}</span><span><span class="n">${M(c.total)}</span> ر.س</span></div></div>
+    <div class="words">المبلغ كتابةً: ${tafqeet(c.total)}</div>`;
+  const ft=`${G.notes.trim()?`<div class="ft"><b>ملاحظات:</b> ${esc(G.notes).replace(/\n/g,'<br>')}</div>`:''}`;
+  const sh=$('#sheet');sh.dataset.t=G.tpl;sh.style.setProperty('--b',G.color);
+  sh.innerHTML=G.tpl==='pro'?`<div class="band">${head}</div><div class="in">${parts}${table}${tot}${ft}</div>`:`<div class="in">${head}${parts}${table}${tot}${ft}</div>`;
+  if(t!=='reg'&&vatOk(s.vat)&&c.total>0){clearTimeout(qrT);qrT=setTimeout(()=>{const el=$('#qr');if(!el)return;el.classList.add('on');el.setAttribute('aria-label','رمز QR للفاتورة');
+    if(window.QRCode){el.innerHTML='';new QRCode(el,{text:tlv([s.name.trim(),s.vat,stamp(),c.total.toFixed(2),c.vat.toFixed(2)]),width:224,height:224,correctLevel:QRCode.CorrectLevel.M})}else el.textContent='تعذّر تحميل مولّد QR'},120)}
+  // checks
+  const L=checks(c),miss=L.filter(x=>x.kind==='no').length,warn=L.filter(x=>x.kind==='wn').length,open=$('#chk').open;
+  $('#chk').innerHTML=`<summary><span class="${miss?'no':warn?'wn':'ok'}">${miss?'●':'✓'}</span>${miss?`تنقص ${miss===1?'حقل إلزامي واحد':miss===2?'حقلان إلزاميان':miss+' حقول إلزامية'} لإصدار فاتورة متوافقة`:warn?'الحقول مكتملة، مع ملاحظة':'الحقول الإلزامية مكتملة'}</summary><ul>${L.map(x=>`<li class="${x.kind}">${x.kind==='ok'?'✓':x.kind==='wn'?'!':'✕'} ${x.txt}</li>`).join('')}</ul>`;
+  $('#chk').open=open;
+  $('#e_svat').textContent=s.vat&&!vatOk(s.vat)?'الرقم الضريبي 15 رقماً، يبدأ بـ 3 وينتهي بـ 3.':'';
+  $('#e_bvat').textContent=b.vat&&!vatOk(b.vat)?'الرقم الضريبي 15 رقماً، يبدأ بـ 3 وينتهي بـ 3.':'';
+  save();
+}
+
+/* ---------- events ---------- */
+const f=$('#f');
+f.addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.k){set(el.dataset.k,el.value)}
+  else if(el.dataset.f){G.items[+el.dataset.i][el.dataset.f]=el.value}
+  else if(el.name==='type'){G.type=el.value;typeUi();items()}
+  else if(el.id==='clr'){G.color=el.value;$('#clrt').value=el.value}
+  else if(el.id==='clrt'){if(/^#[0-9a-f]{6}$/i.test(el.value)){G.color=el.value;$('#clr').value=el.value}else return}
+  render()});
+f.addEventListener('submit',e=>e.preventDefault());
+$('#add').addEventListener('click',()=>{G.items.push({d:'',q:1,p:0,disc:0});items();render();$('#d'+(G.items.length-1)).focus()});
+f.addEventListener('click',e=>{
+  const d=e.target.closest('[data-del]');if(d){const i=+d.dataset.del,old=G.items[i];G.items.splice(i,1);items();render();toast('حُذف البند',()=>{G.items.splice(i,0,old);items();render()});return}
+  const tp=e.target.closest('[data-tpl]');if(tp){G.tpl=tp.dataset.tpl;tpls();render();return}
+  if(e.target.id==='lgc')$('#logo').click();
+  if(e.target.id==='lgx'){const old=G.logo;G.logo='';logoBox();render();toast('أُزيل الشعار',()=>{G.logo=old;logoBox();render()})}
+});
+$('#logo').addEventListener('change',e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+  if(!/^image\/(png|jpeg|svg\+xml)$/.test(file.type)){logoBox();$('#lge').textContent='الصيغة غير مدعومة. استخدم PNG أو JPG أو SVG.';return}
+  if(file.size>500*1024){logoBox();$('#lge')&&($('#lge').textContent='حجم الملف أكبر من 500 كيلوبايت.');return}
+  const r=new FileReader();r.onload=()=>{G.logo=r.result;logoBox();render()};r.readAsDataURL(file)});
+$('#pdf').addEventListener('click',()=>window.print());
+$('#prt').addEventListener('click',()=>window.print());
+$('#new').addEventListener('click',()=>{const old=JSON.parse(JSON.stringify(G));const keep={s:G.s,logo:G.logo,color:G.color,tpl:G.tpl,type:G.type};
+  G=Object.assign(fresh(),JSON.parse(JSON.stringify(keep)));fillForm();render();toast('بدأت مستنداً جديداً. أبقينا بيانات منشأتك وشعارك',()=>{G=old;fillForm();render()})});
+let tt;function toast(msg,undo){$('#tmsg').textContent=msg;const t=$('#toast');t.style.display='flex';$('#undo').onclick=()=>{undo();t.style.display='none'};clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',6000)}
+const mq=matchMedia('(max-width:900px)');const bk=()=>$('#back').hidden=!mq.matches;mq.addEventListener('change',bk);bk();
+$('#yr').textContent=new Date().getFullYear();
+fillForm();render();
+}
+</script>
+</body>
+</html>
