@@ -99,6 +99,16 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--pan)}
 .modal .card{background:var(--bg);width:min(560px,100%);max-height:90vh;overflow:auto}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#101418;color:#fff;padding:10px 16px;border-radius:10px;display:none;gap:12px;align-items:center;z-index:10}
 .toast.on{display:flex}.toast button{background:none;border:0;color:var(--yel);font:inherit;font-weight:700;cursor:pointer}
+.pill.warn{background:#ffd84a;color:#101418}
+a.pill{text-decoration:none}
+footer{max-width:1240px;margin:auto;padding:20px max(4vw,16px) 40px;border-top:1px solid var(--line);display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mut)}
+.meter{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 4px}.meter i{display:block;height:100%;background:var(--ink);border-radius:5px}.meter i.hot{background:var(--warn)}
+.plans{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));margin-top:16px}
+.plan{display:flex;flex-direction:column;gap:6px}.plan.cur{outline:3px solid var(--ink)}.plan.pop{background:var(--yel);color:#101418;border-color:var(--yel)}.plan.pop .mini,.plan.pop .hint{color:#3a3a2a}
+.plan .pr{font-size:clamp(30px,4vw,40px);font-weight:800}.plan ul{margin:6px 0 12px;padding-inline-start:20px;flex:1}.plan li{margin:4px 0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;padding:3px;gap:3px}.seg button{font:inherit;border:0;background:none;color:var(--ink);padding:8px 16px;border-radius:8px;min-height:40px;cursor:pointer}.seg button.on{background:var(--ink);color:var(--bg)}
+.doc{max-width:760px}.doc h2{margin:28px 0 8px;font-size:19px}.doc p,.doc li{margin:6px 0}.doc ol,.doc ul{padding-inline-start:22px}
+.tick{text-align:center}
 .age{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:10px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px}.chart{height:190px}.bar small{display:none}}
 @media(prefers-reduced-motion:no-preference){.bar{transition:height .4s}}
@@ -108,13 +118,14 @@ tr.go{cursor:pointer}tr.go:hover td{background:var(--pan)}
 <header>
   <div class="top">
     <div class="logo"><i>م</i>ميزان <span style="font-weight:400;font-size:15px;color:#c7d0d9">للفوترة الإلكترونية</span></div>
-    <div class="org"><span id="orgName"></span><span class="pill" id="saveSt">جارٍ التحميل…</span></div>
+    <div class="org"><span id="orgName"></span><a class="pill" id="subSt" href="#subscription"></a><span class="pill" id="saveSt">جارٍ التحميل…</span></div>
   </div>
   <nav id="nav">
-    <a href="#home">الرئيسية</a><a href="#invoices">فواتير المبيعات</a><a href="#purchases">فواتير المشتريات</a><a href="#contacts">العملاء والموردين</a><a href="#products">المنتجات</a><a href="#reports">التقارير</a><a href="#settings">الإعدادات</a>
+    <a href="#home">الرئيسية</a><a href="#invoices">فواتير المبيعات</a><a href="#purchases">فواتير المشتريات</a><a href="#contacts">العملاء والموردين</a><a href="#products">المنتجات</a><a href="#reports">التقارير</a><a href="#users">المستخدمون</a><a href="#subscription">الاشتراك</a><a href="#settings">الإعدادات</a>
   </nav>
 </header>
 <main id="app"><p>جارٍ التحميل…</p></main>
+<footer><span>ميزان للفوترة الإلكترونية</span><a href="#terms">الشروط والأحكام وسياسة الخصوصية</a><a href="#subscription">الباقات والأسعار</a></footer>
 <div class="modal" id="modal"><div class="card" id="mbox"></div></div>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">تراجع</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -133,6 +144,13 @@ const uid=()=>Math.random().toString(36).slice(2,10);
 const MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const PAY={cash:'نقداً',mada:'مدى',transfer:'تحويل بنكي',card:'بطاقة ائتمانية',credit:'آجل'};
 const VAT=0.15;
+const PLANS={trial:{n:'التجربة المجانية',m:0,y:0,inv:50,br:1,us:2},basic:{n:'الأساسية',m:49,y:490,inv:300,br:1,us:2,f:['300 فاتورة شهرياً','فرع واحد ومستخدمان','QR ضريبي وإرسال عبر واتساب','التقارير والإقرار الضريبي']},growth:{n:'النمو',m:99,y:990,inv:Infinity,br:3,us:5,pop:1,f:['فواتير غير محدودة','3 فروع و5 مستخدمين','كل ما في الأساسية','أعمار الديون وكشوف الحسابات','صلاحيات حسب الدور']},biz:{n:'الأعمال',m:199,y:1990,inv:Infinity,br:10,us:20,f:['فواتير غير محدودة','10 فروع و20 مستخدماً','كل ما في النمو','دعم بأولوية عالية']}};
+const ROLES={owner:'مالك الحساب',admin:'مدير',accountant:'محاسب',cashier:'كاشير'};
+const PERMS=[['إصدار فواتير المبيعات',1,1,1,1],['فواتير المشتريات',1,1,1,0],['تعديل وحذف الفواتير',1,1,1,0],['العملاء والمنتجات',1,1,1,0],['التقارير والإقرار الضريبي',1,1,1,0],['إعدادات المنشأة',1,1,0,0],['إدارة المستخدمين',1,1,0,0],['الاشتراك والدفع',1,0,0,0]];
+const plan=()=>PLANS[D.sub.plan]||PLANS.trial;
+const daysLeft=()=>Math.round((pd(D.sub.end)-pd(today()))/864e5);
+function invUsed(){const t=today().slice(0,7);return D.invoices.filter(i=>i.type==='sale'&&(D.sub.plan==='trial'||i.date.slice(0,7)===t)).length}
+function blockMsg(){if(daysLeft()<0)return D.sub.plan==='trial'?'انتهت التجربة المجانية. اشترك في باقة لمواصلة إصدار الفواتير.':'انتهى اشتراكك. جدّده لمواصلة إصدار الفواتير.';if(invUsed()>=plan().inv)return `وصلت إلى حد ${plan().inv} فاتورة في ${plan().n}. رقِّ باقتك لإصدار المزيد.`;return ''}
 
 /* ---------- data ---------- */
 function sample(){
@@ -148,10 +166,13 @@ function sample(){
     const paid=back>40||k%3!==1;
     I.push({id:uid(),type:pur?'purchase':'sale',no:pur?np++:ns++,contactId:cust.id,date,due:addD(date,14),items,disc:0,pay:k%2?'transfer':'mada',paid,notes:'',created:date+'T10:00'});
   }
-  return{settings:S,contacts:C,products:P,invoices:I};
+  const U=[{id:uid(),name:'عبدالله السالم',email:'owner@example.com',phone:'0555550123',role:'owner',active:true},{id:uid(),name:'نورة القحطاني',email:'accounts@example.com',phone:'0555550456',role:'accountant',active:true}];
+  return{settings:S,contacts:C,products:P,invoices:I,users:U,sub:{plan:'trial',cycle:'monthly',start:addD(t,-4),end:addD(t,10)}};
 }
 let D=null, mode='sample', db=null, uidV=null, lastDel=null;
-const KEYS=['settings','contacts','products','invoices'];
+const KEYS=['settings','contacts','products','invoices','users','sub'];
+const OBJ=k=>k==='settings'||k==='sub';
+function fix(){const s=sample();if(!Array.isArray(D.users))D.users=s.users;if(!D.sub||!D.sub.end)D.sub=s.sub}
 const LS='mizan-v1';
 function loadLocal(){try{const r=localStorage.getItem(LS);return r?JSON.parse(r):null}catch(e){return null}}
 const q={};
@@ -161,16 +182,18 @@ async function save(keys=KEYS){
   status();
   if(!db||!uidV)return;
   for(const k of keys){
-    q[k]=(q[k]||Promise.resolve()).then(()=>{const body=k==='settings'?{v:D.settings}:{items:D[k]};return db.doc(`data/users/${uidV}/${k}`).set(JSON.parse(JSON.stringify(body)))}).then(()=>{mode='cloud';status()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'المساحة ممتلئة: احذف بعض البيانات':'تعذّر الحفظ في الحساب، البيانات محفوظة في هذا المتصفح')});
+    q[k]=(q[k]||Promise.resolve()).then(()=>{const body=OBJ(k)?{v:D[k]}:{items:D[k]};return db.doc(`data/users/${uidV}/${k}`).set(JSON.parse(JSON.stringify(body)))}).then(()=>{mode='cloud';status()}).catch(e=>{toast(e&&e.code==='quota_exceeded'?'المساحة ممتلئة: احذف بعض البيانات':'تعذّر الحفظ في الحساب، البيانات محفوظة في هذا المتصفح')});
   }
 }
 function status(){
   const m={sample:'بيانات تجريبية',local:'محفوظ في هذا المتصفح',cloud:'محفوظ في حسابك'};
   $('#saveSt').textContent=m[mode];$('#orgName').textContent=D.settings.orgName||'';
+  const dl=daysLeft(),sb=$('#subSt');sb.textContent=D.sub.plan==='trial'?(dl<0?'انتهت التجربة المجانية':`تجربة مجانية · متبقي ${dl} يوم`):(dl<0?'انتهى الاشتراك':`باقة ${plan().n} · حتى ${D.sub.end}`);sb.classList.toggle('warn',dl<=3);
 }
 async function boot(){
   const l=loadLocal();
   if(l&&l.settings){D=l;mode='local'}else{D=sample()}
+  fix();
   status();route();
   const C=window.claude;if(!C||!C.use)return;
   try{
@@ -181,7 +204,7 @@ async function boot(){
     const snaps=await Promise.all(KEYS.map(k=>db.doc(`data/users/${id}/${k}`).get()));
     clearTimeout(timer);
     if(snaps.some(s=>s.exists)){
-      KEYS.forEach((k,i)=>{const s=snaps[i];if(s.exists){const v=s.data();D[k]=k==='settings'?{...sample().settings,...v.v}:(v.items||[])}});
+      KEYS.forEach((k,i)=>{const s=snaps[i];if(s.exists){const v=s.data();D[k]=k==='settings'?{...sample().settings,...v.v}:k==='sub'?v.v:(v.items||[])}});fix();
       mode='cloud';try{localStorage.setItem(LS,JSON.stringify(D))}catch(e){}
       status();route();
     }else if(mode==='local'){save()}
@@ -364,6 +387,63 @@ function vSettings(){
   <p class="err" id="serr"></p><div class="row"><button class="btn pri" type="submit">حفظ الإعدادات</button><span class="sp"></span><button type="button" class="btn del" data-act="wipe">مسح كل البيانات</button></div></form>`;
 }
 
+let uq='';
+function vUsers(){
+  const L=D.users.filter(u=>!uq||(u.name+u.email).includes(uq)),act=D.users.filter(u=>u.active).length,lim=plan().us;
+  return `<div class="row"><h1>إدارة المستخدمين</h1><span class="sp"></span><button class="btn pri" data-act="user">+ إضافة مستخدم</button></div><p class="sub">من يدخل النظام باسم ${esc(D.settings.orgName)} وما يستطيع فعله</p>
+  <div class="grid"><div class="card kpi"><span>إجمالي المستخدمين</span><b class="n">${D.users.length}</b></div><div class="card kpi${act>=lim?' key':''}"><span>المستخدمون المفعّلون</span><b><span class="n">${act} / ${lim}</span></b><span>حد ${esc(plan().n)}</span></div></div>
+  <div class="row" style="margin:18px 0 10px"><input id="uq" placeholder="ابحث بالاسم أو البريد" value="${esc(uq)}" style="max-width:340px"></div>
+  ${L.length?`<div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>البريد الإلكتروني</th><th>الجوال</th><th>الدور</th><th>الحالة</th><th></th></tr></thead><tbody>${L.map(u=>`<tr><td>${esc(u.name)}</td><td class="n">${esc(u.email||'—')}</td><td class="n">${esc(u.phone||'—')}</td><td>${ROLES[u.role]||esc(u.role)}</td><td><span class="st ${u.active?'p':'u'}">${u.active?'مفعّل':'موقوف'}</span></td><td><button class="btn sm" data-act="user" data-id="${u.id}">تعديل</button></td></tr>`).join('')}</tbody></table></div>`:'<div class="card empty">لا يوجد مستخدمون مطابقون</div>'}
+  <h2 style="margin-top:28px">الصلاحيات حسب الدور</h2>
+  <div class="scroll"><table><thead><tr><th>الصلاحية</th>${Object.values(ROLES).map(r=>`<th class="tick">${r}</th>`).join('')}</tr></thead><tbody>${PERMS.map(p=>`<tr><td>${p[0]}</td>${p.slice(1).map(x=>`<td class="tick">${x?'✓':'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <p class="hint">هذه الصفحة تسجّل المستخدمين وأدوارهم. فرض الصلاحيات فعلياً يحتاج تسجيل دخول لكل مستخدم عبر خادم النظام.</p>`;
+}
+function userForm(id){
+  const u=D.users.find(x=>x.id===id)||{name:'',email:'',phone:'',role:'accountant',active:true},own=u.role==='owner';
+  modal(`<h2>${id?'تعديل':'إضافة'} مستخدم</h2><form id="uf" novalidate data-id="${esc(id||'')}"><div class="f"><div><label for="u_name">الاسم</label><input id="u_name" value="${esc(u.name)}"></div><div><label for="u_email">البريد الإلكتروني</label><input id="u_email" type="email" value="${esc(u.email)}"></div><div><label for="u_phone">الجوال</label><input id="u_phone" type="tel" value="${esc(u.phone)}" placeholder="05xxxxxxxx"></div><div><label for="u_role">الدور</label><select id="u_role"${own?' disabled':''}>${Object.entries(ROLES).filter(([k])=>own||k!=='owner').map(([k,l])=>`<option value="${k}"${k===u.role?' selected':''}>${l}</option>`).join('')}</select></div></div>${own?'<p class="hint">مالك الحساب لا يمكن إيقافه أو حذفه.</p>':`<label class="chk"><input type="checkbox" id="u_active"${u.active?' checked':''}> الحساب مفعّل</label>`}<p class="err" id="uerr"></p><div class="row"><button class="btn pri">حفظ</button><button type="button" class="btn" data-act="close">إلغاء</button>${id&&!own?`<span class="sp"></span><button type="button" class="btn del" data-act="udel" data-id="${esc(id)}">حذف</button>`:''}</div></form>`);
+}
+let cyc=null;
+function vSub(){
+  cyc=cyc||D.sub.cycle||'monthly';const p=plan(),dl=daysLeft(),tr=D.sub.plan==='trial',total=Math.max(1,Math.round((pd(D.sub.end)-pd(D.sub.start))/864e5));
+  const use=[['الفواتير '+(tr?'خلال التجربة':'هذا الشهر'),invUsed(),p.inv],['الفروع',1,p.br],['المستخدمون المفعّلون',D.users.filter(u=>u.active).length,p.us]];
+  const yr=cyc==='yearly';
+  return `<h1>الاشتراك والباقات</h1><p class="sub">${tr?'أنت في الفترة التجريبية المجانية':'اشتراكك الحالي'}</p>
+  <div class="two" style="margin-top:0"><div class="card${dl<=3?' kpi key':''}"><div class="row"><h2 style="margin:0">${esc(p.n)}</h2><span class="sp"></span><span class="st ${dl<0?'o':dl<=3?'u':'p'}">${dl<0?'منتهي':dl<=3?'أوشك على الانتهاء':'نشط'}</span></div>
+    <p style="font-size:clamp(28px,4vw,40px);font-weight:800;margin:10px 0 0">${dl<0?'انتهى':`متبقي <span class="n">${dl}</span> يوم`}</p>
+    <div class="meter"><i style="width:${Math.min(100,Math.max(0,(total-dl)/total*100))}%"></i></div>
+    <p class="mini" style="margin:0">من <span class="n">${D.sub.start}</span> إلى <span class="n">${D.sub.end}</span>${tr?'':' · '+(D.sub.cycle==='yearly'?'سنوي':'شهري')}</p></div>
+  <div class="card"><h2>الاستخدام</h2>${use.map(([l,u,m])=>`<div style="margin-bottom:10px"><div class="row"><span>${l}</span><span class="sp"></span><span class="n">${u} / ${m===Infinity?'∞':m}</span></div><div class="meter"><i class="${m!==Infinity&&u>=m?'hot':''}" style="width:${m===Infinity?8:Math.min(100,u/m*100)}%"></i></div></div>`).join('')}</div></div>
+  <div class="row" style="margin-top:28px"><h2 style="margin:0">اختر باقتك</h2><span class="sp"></span><div class="seg" role="group" aria-label="دورة الدفع"><button data-act="cycle" data-v="monthly" class="${yr?'':'on'}">شهري</button><button data-act="cycle" data-v="yearly" class="${yr?'on':''}">سنوي · شهران مجاناً</button></div></div>
+  <div class="plans">${['basic','growth','biz'].map(k=>{const x=PLANS[k],cur=D.sub.plan===k;return `<div class="card plan${x.pop?' pop':''}${cur?' cur':''}"><b style="font-size:20px">${x.n}</b>${x.pop?'<span class="mini">الأكثر اختياراً</span>':''}<span class="pr"><span class="n">${yr?x.y:x.m}</span> <span style="font-size:17px;font-weight:500">ر.س / ${yr?'سنة':'شهر'}</span></span><span class="hint">${yr?`يعادل ${Math.round(x.y/12)} ر.س شهرياً`:'تُضاف ضريبة القيمة المضافة'}</span><ul>${x.f.map(f=>`<li>${f}</li>`).join('')}</ul><button class="btn ${x.pop?'':'pri'}" data-act="pick" data-v="${k}">${cur?'تجديد الباقة':'اختيار '+x.n}</button></div>`}).join('')}</div>
+  <p class="hint">الأسعار أمثلة يمكنك تعديلها في الكود. سياسة الاسترداد في <a href="#terms">الشروط والأحكام</a>.</p>`;
+}
+function pickPlan(k){
+  const x=PLANS[k],yr=cyc==='yearly',amt=yr?x.y:x.m;
+  modal(`<h2>الاشتراك في ${x.n}</h2><div class="tot" style="max-width:none"><div><span>الباقة (${yr?'سنوي':'شهري'})</span>${M(amt)}</div><div><span>ضريبة القيمة المضافة 15%</span>${M(amt*VAT)}</div><div class="g"><span>الإجمالي</span><span>${M(amt*(1+VAT))} ر.س</span></div></div>
+  <p class="banner" style="margin-top:14px">بوابة الدفع غير مربوطة في هذه النسخة. الدفع الفعلي يحتاج ربط مزوّد دفع مرخّص (مثل مدى أو بطاقات عبر بوابة سعودية) من خادم آمن.</p>
+  <div class="row"><button class="btn pri" data-act="activate" data-v="${k}">تفعيل تجريبي بدون دفع</button><button class="btn" data-act="close">إغلاق</button></div><p class="hint">التفعيل التجريبي لاختبار الحدود والتنبيهات فقط، ولا يمثل اشتراكاً مدفوعاً.</p>`);
+}
+function vTerms(){
+  const S=D.settings,o=esc(S.orgName||'مزوّد الخدمة');
+  return `<div class="doc"><h1>الشروط والأحكام وسياسة الخصوصية</h1><p class="sub">آخر تحديث <span class="n">${today()}</span></p>
+  <div class="banner">نموذج مبدئي مكتوب لهذا النظام. راجعه مع مستشار قانوني قبل نشره لعملائك، وعدّل المدد والأسعار لتطابق سياستك.</div>
+  <h2>1. التعريفات</h2><p><b>المزوّد</b>: ${o}، مالك منصة «ميزان». <b>العميل</b>: المنشأة المسجّلة في المنصة. <b>المستخدم</b>: كل شخص يضيفه العميل للدخول إلى حسابه. <b>الخدمة</b>: نظام إصدار الفواتير الإلكترونية والتقارير المرتبطة به.</p>
+  <h2>2. قبول الشروط</h2><p>بإنشاء الحساب أو استخدام الخدمة يقرّ العميل بقراءة هذه الشروط وقبولها. يخضع هذا الاتفاق لأنظمة المملكة العربية السعودية.</p>
+  <h2>3. الفترة التجريبية</h2><ul><li>مدتها 14 يوماً من تاريخ التسجيل، بحد 50 فاتورة وفرع واحد ومستخدمَين.</li><li>عند انتهائها يتوقف إصدار الفواتير الجديدة، وتبقى البيانات متاحة للاطلاع والتصدير 30 يوماً، ثم تُحذف ما لم يشترك العميل.</li></ul>
+  <h2>4. الاشتراك والدفع</h2><ul><li>الاشتراكات شهرية أو سنوية، تُدفع مقدماً بالريال السعودي، وتُضاف إليها ضريبة القيمة المضافة.</li><li>يتجدد الاشتراك تلقائياً ما لم يلغه العميل قبل نهاية الفترة.</li><li>أي تغيير في الأسعار يُبلَّغ به العميل قبل 30 يوماً على الأقل، ولا يسري إلا عند التجديد التالي.</li></ul>
+  <h2>5. الإلغاء والاسترداد</h2><ul><li>للعميل إلغاء اشتراكه في أي وقت من صفحة الاشتراك أو بمراسلة الدعم، ويستمر الوصول حتى نهاية الفترة المدفوعة.</li><li>الاشتراك السنوي: استرداد كامل خلال 14 يوماً من الدفع، وبعدها استرداد نسبي عن الأشهر الكاملة المتبقية.</li><li>الاشتراك الشهري: استرداد كامل خلال 3 أيام من الدفع.</li><li>تُعالج طلبات الاسترداد خلال 10 أيام عمل وتُعاد إلى وسيلة الدفع الأصلية.</li></ul>
+  <h2>6. ملكية البيانات وتصديرها</h2><p>جميع بيانات العميل من فواتير وعملاء ومنتجات ملك له وحده. يستخدمها المزوّد لتقديم الخدمة فقط، ولا يبيعها ولا يستخدمها في التسويق. يحق للعميل تصدير بياناته في أي وقت.</p>
+  <h2>7. الخصوصية وحماية البيانات الشخصية</h2><ul><li>نجمع ما يلزم لتقديم الخدمة: اسم المستخدم وبريده وجواله، وبيانات المنشأة والفواتير، وسجلات تقنية مثل عنوان IP ونوع المتصفح لأغراض الأمان.</li><li>لا نجمع بيانات حيوية مثل بصمة الوجه.</li><li>نعالج البيانات الشخصية وفق نظام حماية البيانات الشخصية في المملكة، ولا نشاركها مع طرف ثالث إلا مزوّدي الخدمة اللازمين لتشغيل المنصة أو بطلب نظامي من جهة مختصة.</li><li>للمستخدم حق الاطلاع على بياناته وتصحيحها وطلب حذفها بما لا يتعارض مع مدد الحفظ النظامية للسجلات الضريبية.</li></ul>
+  <h2>8. الأمان والنسخ الاحتياطي</h2><p>نشفّر البيانات أثناء نقلها، ونأخذ نسخاً احتياطية يومية. نُبلغ العملاء المتأثرين والجهات المختصة بأي حادثة تسرّب وفق المدد التي يحددها النظام. العميل مسؤول عن سرية كلمات مرور مستخدميه وعن إيقاف من يغادر منشأته.</p>
+  <h2>9. الفوترة الإلكترونية</h2><p>يلتزم المزوّد بأن تصدر الفواتير بالعناصر المطلوبة من هيئة الزكاة والضريبة والجمارك للمراحل التي تدعمها الخدمة. يبقى العميل مسؤولاً عن صحة البيانات التي يدخلها، وعن تقديم إقراراته الضريبية في مواعيدها.</p>
+  <h2>10. الاستخدام المقبول</h2><p>يُمنع استخدام الخدمة لإصدار فواتير وهمية أو لأي نشاط مخالف للأنظمة، أو محاولة الوصول غير المصرّح به إلى المنصة أو تعطيلها.</p>
+  <h2>11. الدعم الفني</h2><p>من الأحد إلى الخميس، 9 صباحاً حتى 5 مساءً بتوقيت الرياض، عبر واتساب والبريد${S.phone?` · <span class="n">${esc(S.phone)}</span>`:''}${S.email?` · <span class="n">${esc(S.email)}</span>`:''}.</p>
+  <h2>12. الإيقاف والإنهاء</h2><p>يجوز للمزوّد إيقاف الحساب عند مخالفة هذه الشروط بعد إشعار العميل ومنحه مهلة 7 أيام للتصحيح، إلا في حالات الاحتيال أو الخطر الأمني الفوري. بعد الإنهاء تبقى البيانات متاحة للتصدير 30 يوماً ثم تُحذف.</p>
+  <h2>13. حدود المسؤولية</h2><p>لا تتجاوز مسؤولية المزوّد في أي مطالبة ما دفعه العميل خلال الاثني عشر شهراً السابقة لها، ولا يشمل هذا الحد الأضرار الناتجة عن الإهمال الجسيم أو التعمّد.</p>
+  <h2>14. تعديل الشروط</h2><p>يُبلَّغ العملاء بأي تعديل جوهري قبل 30 يوماً من سريانه، ولمن لا يوافق الإلغاء واسترداد المبلغ النسبي.</p>
+  <h2>15. النظام الواجب التطبيق</h2><p>تخضع هذه الشروط لأنظمة المملكة العربية السعودية، وتختص المحاكم السعودية بالنظر في أي نزاع ينشأ عنها.</p></div>`;
+}
+
 /* ---------- modals ---------- */
 function modal(h){$('#mbox').innerHTML=h;$('#modal').classList.add('on');const f=$('#mbox input');f&&f.focus()}
 function closeM(){$('#modal').classList.remove('on')}
@@ -392,6 +472,9 @@ function route(){
   else if(h==='products')html=vProducts();
   else if(h==='reports')html=vReports();
   else if(h==='settings')html=vSettings();
+  else if(h==='users')html=vUsers();
+  else if(h==='subscription')html=vSub();
+  else if(h==='terms')html=vTerms();
   else html=vHome();
   app.innerHTML=html;after&&after();
 }
@@ -403,6 +486,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.k!=null&&draft){const it=draft.items[+t.dataset.k];it[t.dataset.f]=t.dataset.f==='name'?t.value:t.value;if(t.dataset.f==='name'){const p=D.products.find(p=>p.name===t.value);if(p){it.price=p.price;const pi=document.querySelector(`[data-k="${t.dataset.k}"][data-f="price"]`);if(pi)pi.value=p.price}}updTot()}
   if(t.id==='idisc'){draft.disc=t.value;updTot()}
+  if(t.id==='uq'){uq=t.value.trim();const pos=t.selectionStart;route();const n=$('#uq');n.focus();n.setSelectionRange(pos,pos)}
   if(t.id==='fq'){flt.q=t.value.trim();const pos=t.selectionStart;route();const n=$('#fq');n.focus();n.setSelectionRange(pos,pos)}
 });
 document.addEventListener('change',e=>{
@@ -419,6 +503,7 @@ document.addEventListener('submit',e=>{
     readDraft();const items=draft.items.filter(it=>it.name.trim()&&+it.qty>0);
     const sale=draft.type==='sale';
     if(!items.length)return $('#ferr').textContent='أضف بنداً واحداً على الأقل بكمية أكبر من صفر.';
+    if(sale&&!draft.id&&blockMsg()){$('#ferr').innerHTML=esc(blockMsg())+' <a href="#subscription">الباقات</a>';return}
     if(!draft.contactId&&!(sale&&D.settings.cashCustomer))return $('#ferr').textContent=sale?'اختر العميل.':'اختر المورد.';
     if(!draft.date)return $('#ferr').textContent='حدد تاريخ الفاتورة.';
     if(draft.due<draft.date)return $('#ferr').textContent='تاريخ الاستحقاق قبل تاريخ الفاتورة.';
@@ -434,6 +519,15 @@ document.addEventListener('submit',e=>{
     if(vat&&!vatOk(vat))return $('#cerr').textContent='الرقم الضريبي يجب أن يكون 15 رقماً يبدأ وينتهي بـ 3.';
     const o={id:f.dataset.id||uid(),name,type:$('#c_type').value,phone,vat,city:$('#c_city').value.trim()};
     const k=D.contacts.findIndex(c=>c.id===o.id);k>=0?D.contacts[k]=o:D.contacts.push(o);save(['contacts']);closeM();route();
+  }
+  if(f.getAttribute("id")==='uf'){
+    const id=f.dataset.id,old=D.users.find(x=>x.id===id),name=$('#u_name').value.trim(),email=$('#u_email').value.trim().toLowerCase(),own=old&&old.role==='owner',active=own||$('#u_active').checked;
+    if(!name)return $('#uerr').textContent='اكتب اسم المستخدم.';
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return $('#uerr').textContent='اكتب بريداً إلكترونياً صحيحاً.';
+    if(D.users.some(x=>x.id!==id&&(x.email||'').toLowerCase()===email))return $('#uerr').textContent='هذا البريد مستخدم لحساب آخر.';
+    if(active&&!(old&&old.active)&&D.users.filter(x=>x.active).length>=plan().us)return $('#uerr').innerHTML='وصلت لحد المستخدمين في باقتك. <a href="#subscription">رقِّ الباقة</a> أو أوقف مستخدماً آخر.';
+    const o={id:id||uid(),name,email,phone:$('#u_phone').value.trim(),role:own?'owner':$('#u_role').value,active};
+    const k=D.users.findIndex(x=>x.id===o.id);k>=0?D.users[k]=o:D.users.push(o);save(['users']);closeM();route();
   }
   if(f.getAttribute("id")==='pf'){
     const name=$('#p_name').value.trim();if(!name)return $('#perr').textContent='اكتب اسم المنتج.';
@@ -460,6 +554,11 @@ document.addEventListener('click',e=>{
   if(a==='close')closeM();
   if(a==='contact')contactForm(id);
   if(a==='product')productForm(id);
+  if(a==='user')userForm(id);
+  if(a==='udel'){const k=D.users.findIndex(x=>x.id===id);lastDel={k:'users',o:D.users.splice(k,1)[0]};save(['users']);closeM();route();toast('تم حذف المستخدم',true)}
+  if(a==='cycle'){cyc=b.dataset.v;route()}
+  if(a==='pick')pickPlan(b.dataset.v);
+  if(a==='activate'){const yr=cyc==='yearly',st=daysLeft()>=0&&D.sub.plan===b.dataset.v?D.sub.end:today();const e=pd(st);yr?e.setFullYear(e.getFullYear()+1):e.setMonth(e.getMonth()+1);D.sub={plan:b.dataset.v,cycle:cyc,start:today(),end:ds(e)};save(['sub']);closeM();status();route();toast('تم التفعيل التجريبي لباقة '+PLANS[b.dataset.v].n)}
   if(a==='paid'){const i=D.invoices.find(x=>x.id===id);i.paid=!i.paid;save(['invoices']);route()}
   if(a==='tpl'){D.settings.template=D.settings.template==='thermal'?'a4':'thermal';save(['settings']);route()}
   if(a==='copy'){const i=D.invoices.find(x=>x.id===id);navigator.clipboard.writeText(invText(i)).then(()=>toast('تم نسخ نص الفاتورة')).catch(()=>toast('تعذّر النسخ في هذا المتصفح'))}
@@ -468,7 +567,7 @@ document.addEventListener('click',e=>{
   if(a==='pdel'){const k=D.products.findIndex(x=>x.id===id);lastDel={k:'products',o:D.products.splice(k,1)[0]};save(['products']);closeM();route();toast('تم حذف المنتج',true)}
   if(a==='wipe'){
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='اضغط مرة أخرى للتأكيد';return}
-    const s=sample().settings;D={settings:{...s,orgName:'منشأتي',orgNameEn:'',vat:'',cr:'',phone:'',email:'',iban:'',city:'',district:'',street:'',building:'',postal:''},contacts:[],products:[],invoices:[]};mode='local';save();location.hash='settings';route();toast('بدأت بنظام فارغ: أدخل بيانات منشأتك');
+    const s=sample().settings;D={settings:{...s,orgName:'منشأتي',orgNameEn:'',vat:'',cr:'',phone:'',email:'',iban:'',city:'',district:'',street:'',building:'',postal:''},contacts:[],products:[],invoices:[],users:[{id:uid(),name:'مالك الحساب',email:'',phone:'',role:'owner',active:true}],sub:{plan:'trial',cycle:'monthly',start:today(),end:addD(today(),14)}};mode='local';save();location.hash='settings';route();toast('بدأت بنظام فارغ: أدخل بيانات منشأتك');
   }
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
